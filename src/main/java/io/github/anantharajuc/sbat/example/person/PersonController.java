@@ -1,5 +1,6 @@
 package io.github.anantharajuc.sbat.example.person;
 
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.data.web.PagedResourcesAssembler;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import io.github.anantharajuc.sbat.core_backend.api.ResourcePaths;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -38,8 +40,8 @@ public class PersonController
 	@GetMapping
 	@PreAuthorize("hasAuthority('PERSON_READ')")
 	@Operation(summary="List persons", description="Paged. Administrators and trainees see every person, other users the ones they created.")
-	public PagedModel<EntityModel<PersonResponse>> findAll(@PageableDefault(sort="id") Pageable pageable,
-			PagedResourcesAssembler<PersonResponse> pagedAssembler, Authentication authentication)
+	public PagedModel<EntityModel<PersonResponse>> findAll(@ParameterObject @PageableDefault(sort="id") Pageable pageable,
+			@Parameter(hidden=true) PagedResourcesAssembler<PersonResponse> pagedAssembler, Authentication authentication)
 	{
 		return pagedAssembler.toModel(personService.findAll(PersonScope.readableBy(authentication), pageable), assembler);
 	}

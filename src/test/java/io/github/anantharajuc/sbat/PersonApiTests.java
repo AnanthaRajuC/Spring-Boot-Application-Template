@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -170,6 +171,14 @@ class PersonApiTests
 			.andExpect(jsonPath("$._embedded.persons[0].id").value(5))
 			.andExpect(jsonPath("$.page.size").value(4))
 			.andExpect(jsonPath("$._links.next.href").exists());
+	}
+
+	@Test
+	void apiDocumentationListsThePagingParameters() throws Exception
+	{
+		mockMvc.perform(get("/v3/api-docs"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.paths['/api/v1/persons'].get.parameters[*].name").value(Matchers.containsInAnyOrder("page", "size", "sort")));
 	}
 
 	@Test
