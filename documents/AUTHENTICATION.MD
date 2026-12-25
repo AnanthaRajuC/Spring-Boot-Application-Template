@@ -7,6 +7,7 @@ Spring Boot Application Template is built on top of Spring Security and adds e-m
 * [Registration](#registration)
 * [Email Verification](#email-verification)
 * [Login](#login)
+* [Forgotten and changed passwords](#forgotten-and-changed-passwords)
 * [Refreshing the access token](#refreshing-the-access-token)
 * [Logout](#logout)
 * [Login throttling](#login-throttling)
@@ -64,6 +65,14 @@ After sign-up an e-mail with a verification link is sent (see [SMTP](GETTING_STA
 |---------------------------------------------------------------------|--------|
 |`http://localhost:8080/api/v1/auth/verification/{verification-token}`| GET    |
 
+If the e-mail did not arrive, ask for a new link. It replaces the previous one. The answer is the same whether or not anything was sent, and one account gets at most one e-mail a minute (`sbat.account.email-cooldown`).
+
+|                              URL                                 | Method | Body                        |
+|------------------------------------------------------------------|--------|-----------------------------|
+|`http://localhost:8080/api/v1/auth/verification/resend`           | POST   | `{"email":"jane@example.com"}` |
+
+An hourly job removes accounts that were never verified, 24 hours after their link expired (`sbat.account.unverified-retention`), so the username and address can be registered again. It also deletes expired refresh and password reset tokens.
+
 ### Login
 
 |                       URL                       | Method | Sample request body |
@@ -93,6 +102,21 @@ Response:
 *	`refreshToken` is used to get a new access token without sending the password again.
 
 Wrong credentials, a disabled (unverified) account or a blocked client all give `401 Unauthorized`.
+
+### Forgotten and changed passwords
+
+In the web UI, "Forgot your password?" on the login page sends the link, and the profile page changes the password. The API has the same:
+
+| URL | Method | Body | Who |
+|-----|--------|------|-----|
+|`/api/v1/auth/password/forgot` | POST | `{"email":"..."}` | anyone |
+|`/api/v1/auth/password/reset`  | POST | `{"token":"...","newPassword":"..."}` | holder of the mailed token |
+|`/api/v1/user/password`        | POST | `{"currentPassword":"...","newPassword":"..."}` | the signed in user |
+
+*	`forgot` always answers the same, so it does not reveal which addresses are registered. Only active accounts get an e-mail.
+*	A reset link works once, for 30 minutes (`sbat.account.password-reset-validity`). Only a hash of its token is stored.
+*	A wrong current password is throttled like a failed login, per account.
+*	A new password removes the account's refresh tokens and remember-me cookies and ends its other web sessions. An access token that was already issued stays valid until it expires.
 
 ### Refreshing the access token
 

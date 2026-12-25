@@ -15,7 +15,7 @@ New to the project? This is a ready-made starting point for building a web appli
 
 Think of it as a furnished, empty shop. The wiring, locks and shelves are in, and you bring what you want to sell.
 
-* **Sign-in and accounts:** log in, sign up with e-mail confirmation, and a block on repeated password guesses
+* **Sign-in and accounts:** log in, sign up with e-mail confirmation, reset a forgotten password, and a block on repeated password guesses
 * **Permissions:** who is allowed to see or change what
 * **A web interface and an API:** pages for people, and endpoints for other programs or a mobile app
 * **A database:** MySQL or PostgreSQL, plus a built-in one for trying it out with nothing to install
@@ -24,16 +24,16 @@ Think of it as a furnished, empty shop. The wiring, locks and shelves are in, an
 
 It is for Java developers starting a new application, and for people learning how these pieces fit together in a working project. To try it and to make it yours, follow the [Quick start](#quick-start).
 
-It is not a finished product or a library you plug in: you get the code itself, and you own and change it. It is one application rather than a set of microservices, and some things, such as password reset, are not built yet.
+It is not a finished product or a library you plug in: you get the code itself, and you own and change it. It is one application rather than a set of microservices, and some things, such as signing in with Google or uploading files, are not built yet.
 
 ## What you get
 
-* **Sign-in that is already done:** form login for the web pages, JWT with rotating refresh tokens for the API, sign-up with e-mail verification and login throttling
+* **Sign-in that is already done:** form login for the web pages, JWT with rotating refresh tokens for the API, sign-up with e-mail verification, password reset and login throttling
 * **Roles and permissions** read from the database, with a user management API
 * **A sample feature to copy:** request and response types, pagination, caching, record ownership, HATEOAS links and tests, all in [one package](src/main/java/io/github/anantharajuc/sbat/example/person/) you can delete, plus a [guide to adding your own](documents/ADD_A_FEATURE.md)
-* **API conventions:** OpenAPI 3 and Swagger UI, RFC 9457 error responses, rate limiting per API key
+* **API conventions:** OpenAPI 3 and Swagger UI, RFC 9457 error responses, rate limiting per API key, CORS settings for a separate front end
 * **Data:** Spring Data JPA with Flyway migrations, MySQL or PostgreSQL, and in-memory H2 for development
-* **Operations:** non-root Docker image, Compose files, Actuator with Prometheus metrics, GitHub Actions
+* **Operations:** non-root Docker image, Compose files, Actuator with Prometheus metrics, a request id on every log line, GitHub Actions
 * **Web UI:** Thymeleaf with Bootstrap 5, dark mode, English and Spanish
 
 ## Quick start
@@ -107,8 +107,9 @@ variables, or from a git-ignored `.env` file (see [`.env.example`](.env.example)
 | `JWT_KEY_STORE`, `JWT_KEY_STORE_PASSWORD`, `JWT_KEY_ALIAS` | RSA key used to sign access tokens. **Required in production**: without it a throw-away key is generated at startup and tokens stop working on restart |
 | `REMEMBER_ME_KEY` | Secret for remember-me cookies, random per start when unset |
 | `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `ADMIN_EMAIL` | Administrator created at startup if it does not exist yet. Password of at least 12 characters; username defaults to `admin` |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP server for sign-up verification e-mails |
-| `BASE_URL` | Public URL used in verification links |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP server for verification and password reset e-mails |
+| `BASE_URL` | Public URL used in the links of those e-mails |
+| `CORS_ALLOWED_ORIGINS` | Web front ends on other addresses that may call the API, comma separated |
 | `FORWARD_HEADERS_STRATEGY` | Set to `native` or `framework` when running behind a reverse proxy |
 
 Create a JWT signing key store (keep it out of the repository):
