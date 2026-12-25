@@ -85,8 +85,8 @@ They work only in the local `test` (default) and `dev` profiles. Everywhere else
 curl -s -X POST localhost:8080/api/v1/auth/login -H 'Content-Type: application/json' \
      -d '{"username":"Admin1","password":"password"}'
 
-# 2. Call the API with the access token (the person APIs are also rate limited per X-api-key)
-curl -s localhost:8080/api/v1/persons -H "Authorization: Bearer $ACCESS_TOKEN" -H 'X-api-key: FX001-demo'
+# 2. Call the API with the access token (the person APIs are rate limited per user)
+curl -s localhost:8080/api/v1/persons -H "Authorization: Bearer $ACCESS_TOKEN"
 
 # 3. Exchange the refresh token for a new pair; the old refresh token stops working
 curl -s -X POST localhost:8080/api/v1/auth/refresh/token -H 'Content-Type: application/json' \
@@ -104,8 +104,9 @@ variables, or from a git-ignored `.env` file (see [`.env.example`](.env.example)
 |----------|---------|
 | `SPRING_PROFILES_ACTIVE` | `test` (default, H2), `dev`, `qa`, `staging`, `production`. Add `postgres` last to use PostgreSQL |
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Database connection. `DB_PORT` defaults to 3306, or 5432 with `postgres` |
-| `JWT_KEY_STORE`, `JWT_KEY_STORE_PASSWORD`, `JWT_KEY_ALIAS` | RSA key used to sign access tokens. **Required in production**: without it a throw-away key is generated at startup and tokens stop working on restart |
-| `REMEMBER_ME_KEY` | Secret for remember-me cookies, random per start when unset |
+| `JWT_KEY_STORE`, `JWT_KEY_STORE_PASSWORD`, `JWT_KEY_ALIAS` | RSA key used to sign access tokens. **Required in production**, which does not start without it. Elsewhere a throw-away key is generated at startup |
+| `REMEMBER_ME_KEY` | Secret for remember-me cookies. **Required in production**, random per start elsewhere |
+| `DB_SSL_MODE` | TLS to the database. Production verifies the certificate by default, see [database encryption](documents/DEPLOYMENT.md#database-encryption) |
 | `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `ADMIN_EMAIL` | Administrator created at startup if it does not exist yet. Password of at least 12 characters; username defaults to `admin` |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP server for verification and password reset e-mails |
 | `BASE_URL` | Public URL used in the links of those e-mails |
@@ -141,7 +142,7 @@ For PostgreSQL 17, run `docker compose -f docker-compose.postgres.yml up --build
 | Start here | [Getting started](documents/GETTING_STARTED.MD) · [Add your own feature](documents/ADD_A_FEATURE.md) · [Architecture](documents/ARCHITECTURE.md) · [Installation](documents/INSTALLATION.MD) |
 | Security | [Authentication](documents/AUTHENTICATION.MD) · [Users and roles](documents/USER_ROLES.MD) |
 | API | [Reference](documents/API.md) · [Testing](documents/TESTING.MD) · [Swagger and Postman](documents/DOCUMENTATION.MD) |
-| Run and ship | [Docker](documents/DOCKER.md) · [Deployment](documents/DEPLOYMENT.md) · [Code coverage](documents/CODE_COVERAGE.MD) |
+| Run and ship | [Docker](documents/DOCKER.md) · [Deployment](documents/DEPLOYMENT.md) · [Performance](documents/PERFORMANCE.md) · [Code coverage](documents/CODE_COVERAGE.MD) |
 | About | [Technology stack](documents/TECHNOLOGY_STACK.MD) · [Features and ideas](documents/TECHNICAL_FUNCTIONALITIES.MD) · [Internationalization](documents/INTERNATIONALIZATION.MD) · [Changelog](documents/CHANGELOG.md) |
 
 ## Contributing

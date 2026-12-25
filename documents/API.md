@@ -53,11 +53,11 @@ See [Authentication](AUTHENTICATION.MD) for sign-up, verification, logout and to
 
 | Status | Meaning |
 |--------|---------|
-| `400 Bad Request` | Invalid request body (validation), or a missing `X-api-key` header on rate limited endpoints |
+| `400 Bad Request` | Invalid request body (validation) or a refused operation |
 | `401 Unauthorized` | No token, an invalid or expired token, wrong credentials, a disabled account or a blocked client |
 | `403 Forbidden` | Authenticated, but the user's role or permissions don't allow the request |
 | `404 Not Found` | The requested resource doesn't exist |
-| `429 Too Many Requests` | Rate limit exhausted, see below |
+| `429 Too Many Requests` | Rate limit exhausted, or too many requests that send mail, see below |
 
 Errors raised by the REST controllers are returned as [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem details:
 
@@ -89,21 +89,23 @@ When a request body fails validation, `errors` names each invalid field. The val
 
 ### API rate limiting
 
-Requests to the person API, `/api/v1/persons/**`, must carry an `X-api-key` header. The key's prefix selects the tier; each key gets its own bucket that refills completely every 20 minutes.
+Requests to the person API, `/api/v1/persons/**`, are limited per signed in user. The tier follows from the user's role, and each user's bucket refills completely every 20 minutes.
 
-|     Tier     | Requests per 20 minutes |  API key prefix   |
-|--------------|-------------------------|-------------------|
-| FREE         | 25                      | any other value   |
-| BASIC        | 50                      | `BX001-`          |
-| PROFESSIONAL | 75                      | `PX001-`          |
+| Tier | Requests per 20 minutes | Who | Property |
+|------|-------------------------|-----|----------|
+| FREE | 25 | everyone else | `sbat.rate-limit.free` |
+| BASIC | 50 | `ROLE_ADMINTRAINEE` | `sbat.rate-limit.basic` |
+| PROFESSIONAL | 75 | `ROLE_ADMIN` | `sbat.rate-limit.professional` |
 
-Responses include `X-Rate-Limit-Remaining`. When the bucket is empty the API answers `429 Too Many Requests` with `X-Rate-Limit-Retry-After-Seconds`.
+The window is `sbat.rate-limit.window`. Responses include `X-Rate-Limit-Remaining`. When the bucket is empty the API answers `429 Too Many Requests` with `Retry-After` (and `X-Rate-Limit-Retry-After-Seconds`). An `X-api-key` header is no longer read.
 
-The keys are not validated against a list of customers: this is a demonstration of [Bucket4j](https://github.com/bucket4j/bucket4j) to adapt to your own API key handling. Refer to the `io.github.anantharajuc.sbat.core_backend.api.rate_limiting` package.
+To sell plans or issue API keys, change `APIUsageTiersEnum.of` to look up what the account is entitled to. Refer to the `io.github.anantharajuc.sbat.core_backend.api.rate_limiting` package, built on [Bucket4j](https://github.com/bucket4j/bucket4j).
+
+Signing up, asking for a password reset and resending the verification e-mail are open to anyone, so each client address may do this 10 times an hour (`sbat.account.mail-requests-per-hour`), then gets `429` with `Retry-After`.
 
 ### Preventing brute force authentication attempts
 
-The app counts failed login attempts per client IP address. After 5 failures the address is blocked for 15 minutes; both values are configurable. See [Login throttling](AUTHENTICATION.MD#login-throttling).
+The app counts failed logins per client address and username, and per address. See [Login throttling](AUTHENTICATION.MD#login-throttling).
 
 ### Session timeout
 

@@ -83,28 +83,28 @@
         <tr><td>CSRF protection</td><td>On</td><td>Not needed (header based authentication)</td></tr>
       </tbody>
     </table>
-    <p>After 5 failed logins from the same IP address, that address is blocked for 15 minutes. Roles and permissions are read from the database on every request, also for token authenticated requests.</p>
+    <p>After 5 failed logins for one username from one IP address, that address can not try that username for 15 minutes; after 25 failures over all usernames the address is blocked. Roles and permissions are read from the database on every request, also for token authenticated requests.</p>
 
     <h3 id="api">Using the API</h3>
     <pre><code># 1. Login: returns a short lived access token and a single use refresh token
 curl -s -X POST localhost:8080/api/v1/auth/login -H 'Content-Type: application/json' \
      -d '{"username":"Admin1","password":"password"}'
 
-# 2. Call the API with the access token (the person APIs also need an X-api-key header)
-curl -s localhost:8080/api/v1/persons -H "Authorization: Bearer $ACCESS_TOKEN" -H 'X-api-key: FX001-demo'
+# 2. Call the API with the access token (the person APIs are rate limited per user)
+curl -s localhost:8080/api/v1/persons -H "Authorization: Bearer $ACCESS_TOKEN"
 
 # 3. Exchange the refresh token for a new pair; the old refresh token stops working
 curl -s -X POST localhost:8080/api/v1/auth/refresh/token -H 'Content-Type: application/json' \
      -d '{"token":"'"$REFRESH_TOKEN"'"}'</code></pre>
 
     <h4 id="api-rate-limiting">API Rate Limiting</h4>
-    <p>Requests to <code>/api/v1/persons/**</code> need an <code>X-api-key</code> header. The key's prefix selects the tier; buckets refill every 20 minutes. Responses carry <code>X-Rate-Limit-Remaining</code>; an empty bucket gives <code>429 Too Many Requests</code> with <code>X-Rate-Limit-Retry-After-Seconds</code>.</p>
+    <p>Requests to <code>/api/v1/persons/**</code> are limited per signed in user; the tier follows from the role and buckets refill every 20 minutes. Responses carry <code>X-Rate-Limit-Remaining</code>; an empty bucket gives <code>429 Too Many Requests</code> with <code>Retry-After</code>.</p>
     <table class="table table-sm table-bordered">
-      <thead><tr><th>Tier</th><th>Requests per 20 minutes</th><th>API key prefix</th></tr></thead>
+      <thead><tr><th>Tier</th><th>Requests per 20 minutes</th><th>Who</th></tr></thead>
       <tbody>
-        <tr><td>FREE</td><td>25</td><td>any other value</td></tr>
-        <tr><td>BASIC</td><td>50</td><td><code>BX001-</code></td></tr>
-        <tr><td>PROFESSIONAL</td><td>75</td><td><code>PX001-</code></td></tr>
+        <tr><td>FREE</td><td>25</td><td>everyone else</td></tr>
+        <tr><td>BASIC</td><td>50</td><td>ROLE_ADMINTRAINEE</td></tr>
+        <tr><td>PROFESSIONAL</td><td>75</td><td>ROLE_ADMIN</td></tr>
       </tbody>
     </table>
 

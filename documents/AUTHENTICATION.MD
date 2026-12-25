@@ -46,7 +46,9 @@ Users register with a username, an e-mail address and a password. The account st
 |-------------------------------------------------|--------|---------------------|
 |`http://localhost:8080/api/v1/auth/signup`       | POST   | [JSON](#signup)     |
 
-Validation: a valid e-mail address, a username of 3 to 50 characters and a password of at least 8 characters and at most 72 bytes, otherwise `400 Bad Request`. An already registered username or e-mail address also gives `400`.
+Validation: a valid e-mail address, a username of 3 to 50 characters and a password of at least 8 characters and at most 72 bytes, otherwise `400 Bad Request`. A username that is taken, reserved or belonged to a deleted user also gives `400`.
+
+An e-mail address that already has an account is **not** reported: the answer is the same as for a successful sign-up, no account is created, and the owner of the address gets an e-mail saying so. Each client address may sign up, ask for a reset link or ask for the verification e-mail 10 times an hour in total.
 
 ##### <a id="signup">Signup -> /api/v1/auth/signup</a>
 ```json
@@ -116,7 +118,7 @@ In the web UI, "Forgot your password?" on the login page sends the link, and the
 *	`forgot` always answers the same, so it does not reveal which addresses are registered. Only active accounts get an e-mail.
 *	A reset link works once, for 30 minutes (`sbat.account.password-reset-validity`). Only a hash of its token is stored.
 *	A wrong current password is throttled like a failed login, per account.
-*	A new password removes the account's refresh tokens and remember-me cookies and ends its other web sessions. An access token that was already issued stays valid until it expires.
+*	A new password removes the account's refresh tokens and remember-me cookies, ends its other web sessions and makes access tokens issued before it invalid, so API clients sign in again.
 
 ### Refreshing the access token
 
@@ -134,12 +136,13 @@ In the web UI, "Forgot your password?" on the login page sends the link, and the
 The response has the same shape as the login response.
 
 *	The new access token is always issued for the user the refresh token belongs to. `username` may be sent as well; if it doesn't match the token's owner the request is rejected.
-*	Refresh tokens are **single use**: every refresh returns a new refresh token and the old one stops working.
+*	Refresh tokens are **single use**: every refresh returns a new refresh token and the old one stops working, also when several requests use it at once.
+*	The database holds only a hash of each refresh and verification token.
 *	Refresh tokens expire after `sbat.security.refresh-token-validity` (7 days by default). After that the user has to log in again.
 
 ### Logout
 
-Deletes a refresh token so it can no longer be used. The access token stays valid until it expires, so keep its lifetime short.
+Deletes a refresh token so it can no longer be used. The access token stays valid until it expires (5 minutes by default), so keep its lifetime short. Disabling or deleting an account, changing its roles and changing its password take effect on the next request.
 
 |                       URL                       | Method |
 |-------------------------------------------------|--------|
@@ -156,7 +159,14 @@ In the web UI, the logout button in the user menu ends the session and removes t
 
 ### Login throttling
 
-Failed logins are counted per client IP address, for the web form, HTTP Basic and the API login. After `sbat.security.max-login-attempts` failures (5 by default) the address is blocked for `sbat.security.login-block-duration` (15 minutes by default, counted from the last failure); even correct credentials are refused meanwhile. A successful login resets the counter.
+Failed logins are counted for the web form, HTTP Basic and the API login, in two ways:
+
+*	per client address **and username**: after 5 failures (`sbat.security.max-login-attempts`) that address can no longer try that username;
+*	per client address over all usernames: after 25 failures (`sbat.security.max-login-attempts-per-address`) the address is blocked altogether.
+
+A block lasts 15 minutes from the last failure (`sbat.security.login-block-duration`); even correct credentials are refused meanwhile. A successful login clears only the count for its own username, so signing in to one account gives no new guesses at another. Accounts are never locked for everyone, which would let a stranger lock you out.
+
+The counts are kept in memory, see [running more than one instance](DEPLOYMENT.md#running-more-than-one-instance).
 
 The client IP is the connection's remote address. Behind a reverse proxy, set `FORWARD_HEADERS_STRATEGY` so the address from `X-Forwarded-For` is used; without it the header is ignored, so clients cannot spoof it.
 

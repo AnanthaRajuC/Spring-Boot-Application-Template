@@ -37,26 +37,27 @@ You can try the API with [Postman](https://www.postman.com/). Import the collect
 
 [![Postman](images/Postman.PNG)](images/Postman.PNG)
 
-To call protected endpoints, first send the **login** request, copy `authenticationToken` from the response and set it as the collection's **Bearer Token** (Authorization tab). Requests to the person API (`/api/v1/persons/**`) also need an `X-api-key` header; the collection already sends one. See [API rate limiting](API.md#api-rate-limiting).
+To call protected endpoints, first send the **login** request, copy `authenticationToken` from the response and set it as the collection's **Bearer Token** (Authorization tab).
 
 The [Swagger UI](http://localhost:8080/swagger-ui.html) offers the same, without installing anything: click **Authorize** and paste the token.
 
 ### Basic load testing
 
-Basic load testing can be performed with ApacheBench. The person APIs are rate limited per API key (75 requests per 20 minutes at most), so point it at an endpoint without the rate limit, such as the public hello endpoint, or use a fresh API key per run and keep the request count below the limit:
+For a repeatable baseline see [Performance](PERFORMANCE.md). For a quick check, ApacheBench does, pointed at an endpoint without a rate limit:
 
 ```shell
 ab -n 10000 -c 100 -k "http://localhost:8080/api/personalized-hello?name=load-test"
 ```
 
 ```shell
-ab -n 75 -c 10 -k -H "Authorization: Bearer $ACCESS_TOKEN" -H "X-api-key: PX001-$(date +%s)" \
-   http://localhost:8080/api/v1/persons/1
+ab -n 75 -c 10 -k -H "Authorization: Bearer $ACCESS_TOKEN" http://localhost:8080/api/v1/persons/1
 ```
+
+The second command uses up an administrator's [rate limit](API.md#api-rate-limiting) for 20 minutes.
 
 * **-n** is the number of requests to make
 * **-c** is the number of concurrent requests to make at a time
 * **-k** sends the **KeepAlive** header, which asks the web server to not shut down the connection after each request is done, but to instead keep reusing it
-* **-H** adds a request header, here the access token and the API key
+* **-H** adds a request header, here the access token
 
 Access tokens are valid for 5 minutes by default (the `jwtExpirationTime` application setting), so get a fresh one right before the run.

@@ -2,7 +2,7 @@
 
 This walkthrough adds a small catalogue of books: a database table, permissions, a REST API and a test. When it works, shape it into your own feature.
 
-The [person example](../src/main/java/io/github/anantharajuc/sbat/example/person/) is the fuller version of the same pattern. Look there for updates, record ownership, caching, HATEOAS links and web pages.
+The [person example](../src/main/java/io/github/anantharajuc/sbat/example/person/) is the fuller version of the same pattern. Look there for updates, record ownership, caching, HATEOAS links and web pages. Records are owned by username (`createdBy`); the name of a deleted user is never given out again, so their records do not pass to someone else.
 
 Paths and code below use the application's base package, `io.github.anantharajuc.sbat`.
 

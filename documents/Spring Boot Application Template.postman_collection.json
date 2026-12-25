@@ -690,11 +690,6 @@
 										"key": "Accept",
 										"value": "application/json",
 										"type": "text"
-									},
-									{
-										"key": "X-api-key",
-										"value": "null",
-										"type": "text"
 									}
 								],
 								"url": {
@@ -728,11 +723,7 @@
 					"request": {
 						"method": "GET",
 						"header": [
-							{
-								"key": "X-api-key",
-								"value": "PX001-postman"
-							}
-						],
+							],
 						"url": {
 							"raw": "http://localhost:8080/api/v1/persons?page=0&size=5&sort=createdDate,desc",
 							"protocol": "http",
@@ -768,11 +759,7 @@
 					"request": {
 						"method": "GET",
 						"header": [
-							{
-								"key": "X-api-key",
-								"value": "PX001-postman"
-							}
-						],
+							],
 						"url": {
 							"raw": "http://localhost:8080/api/v1/persons/1",
 							"protocol": "http",
@@ -795,11 +782,7 @@
 					"request": {
 						"method": "POST",
 						"header": [
-							{
-								"key": "X-api-key",
-								"value": "PX001-postman"
-							}
-						],
+							],
 						"url": {
 							"raw": "http://localhost:8080/api/v1/persons",
 							"protocol": "http",
@@ -830,11 +813,7 @@
 					"request": {
 						"method": "PUT",
 						"header": [
-							{
-								"key": "X-api-key",
-								"value": "PX001-postman"
-							}
-						],
+							],
 						"url": {
 							"raw": "http://localhost:8080/api/v1/persons/1",
 							"protocol": "http",
@@ -866,11 +845,7 @@
 					"request": {
 						"method": "DELETE",
 						"header": [
-							{
-								"key": "X-api-key",
-								"value": "PX001-postman"
-							}
-						],
+							],
 						"url": {
 							"raw": "http://localhost:8080/api/v1/persons/1",
 							"protocol": "http",
