@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import io.github.anantharajuc.sbat.core_backend.security.jwt.model.VerificationToken;
+import io.github.anantharajuc.sbat.core_backend.security.user.model.User;
 
 /**
  * Repository class for <code>VerificationToken</code> domain object. 
@@ -16,4 +17,6 @@ public interface VerificationTokenRepository extends JpaRepository<VerificationT
 	Optional<VerificationToken> findByToken(String token);
 
 	Optional<VerificationToken> findByUserUsername(String username);
+
+	void deleteByUser(User user);
 }
