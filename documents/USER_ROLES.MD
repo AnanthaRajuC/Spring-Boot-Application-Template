@@ -21,31 +21,27 @@ Self-registered users get `ROLE_PERSON`.
 
 ### Person URLs
 
-For users with the **PERSON** or **ADMIN** role. Every request to `/api/v1/person/**` also needs an `X-api-key` header, see [API rate limiting](API.md#api-rate-limiting).
+Every request to `/api/v1/persons/**` needs the permission shown and an `X-api-key` header, see [API rate limiting](API.md#api-rate-limiting).
 
-|                           URL                                |  Method |  Requires                         | Sample request body |
-|--------------------------------------------------------------|---------|-----------------------------------|---------------------|
-|`http://localhost:8080/api/v1/person`                         | GET     | `PERSON_READ`                     |                     |
-|`http://localhost:8080/api/v1/person`                         | POST    | `PERSON_CREATE`                   | [JSON](#personcreate) |
-|`http://localhost:8080/api/v1/person/id/{id}`                 | GET     | `PERSON_READ`                     |                     |
-|`http://localhost:8080/api/v1/person/id/{id}`                 | PUT     | `PERSON_UPDATE`                   | [JSON](#personcreate) |
-|`http://localhost:8080/api/v1/person/id/{id}`                 | DELETE  | `PERSON_DELETE`                   |                     |
-|`http://localhost:8080/api/v1/person/username/{username}`     | GET     | Only the user's own `{username}`: persons this user created |  |
+|                    URL                        |  Method |  Requires        | Remarks |
+|-----------------------------------------------|---------|------------------|---------|
+|`http://localhost:8080/api/v1/persons`         | GET     | `PERSON_READ`    | Paged: `?page=0&size=10&sort=createdDate,desc` |
+|`http://localhost:8080/api/v1/persons`         | POST    | `PERSON_CREATE`  | [JSON](#personcreate), returns `201 Created` |
+|`http://localhost:8080/api/v1/persons/{id}`    | GET     | `PERSON_READ`    |         |
+|`http://localhost:8080/api/v1/persons/{id}`    | PUT     | `PERSON_UPDATE`  | [JSON](#personcreate), replaces the person: omitted fields are cleared |
+|`http://localhost:8080/api/v1/persons/{id}`    | DELETE  | `PERSON_DELETE`  | returns `204 No Content` |
+
+The permission decides what a user may do, the role decides to which records:
+
+|        Role          |       Reads          |      Changes       |
+|----------------------|----------------------|--------------------|
+| `ROLE_ADMIN`         | every person         | every person       |
+| `ROLE_ADMINTRAINEE`  | every person         | only their own     |
+| any other            | only their own       | only their own     |
+
+"Their own" means the records the user created. A record outside of that scope is answered with `404 Not Found`. With the seeded permissions, trainees can only read.
 
 Responses use [HATEOAS](https://en.wikipedia.org/wiki/HATEOAS) links (`self`, `persons`).
-
-### Person Management URLs
-
-For users with the **ADMIN** or **ADMINTRAINEE** role. Reading is open to both roles; changes need the matching permission, which only ADMIN has in the seed data. Every request to `/api/v1/management/person/**` also needs an `X-api-key` header, see [API rate limiting](API.md#api-rate-limiting).
-
-|                          URL                                     |  Method |  Requires                              | Sample request body |
-|------------------------------------------------------------------|---------|----------------------------------------|---------------------|
-|`http://localhost:8080/api/v1/management/person`                  | GET     | ADMIN or ADMINTRAINEE                  |                     |
-|`http://localhost:8080/api/v1/management/person/id/{id}`          | GET     | ADMIN or ADMINTRAINEE                  |                     |
-|`http://localhost:8080/api/v1/management/person/pageable`         | GET     | ADMIN or ADMINTRAINEE                  | Query parameters `page`, `size`, `sort`, e.g. `?page=0&size=5&sort=createdDate,desc` |
-|`http://localhost:8080/api/v1/management/person`                  | POST    | ADMIN or ADMINTRAINEE + `PERSON_CREATE`| [JSON](#personcreate) |
-|`http://localhost:8080/api/v1/management/person/id/{id}`          | PUT     | ADMIN or ADMINTRAINEE + `PERSON_UPDATE`| [JSON](#personcreate) |
-|`http://localhost:8080/api/v1/management/person/id/{id}`          | DELETE  | ADMIN or ADMINTRAINEE + `PERSON_DELETE`|                     |
 
 ### User URLs
 
@@ -68,19 +64,16 @@ When creating a user, roles are referenced by name. A role that doesn't exist ye
 
 ### Sample request bodies
 
-##### <a id="personcreate">Create or update a person -> /api/v1/person, /api/v1/management/person</a>
+##### <a id="personcreate">Create or update a person -> /api/v1/persons</a>
 ```json
 {
-	"name": "Jane",
+	"name": "Jane Howell",
 	"username": "janejane",
+	"phone": 9191919191,
 	"emailPrimary": "jane1.howell@gmail.com",
 	"emailSecondary": "jane2.howell@gmail.com",
-	"phone":9191919191,
 	"gender": "FEMALE",
-	"age": 25,
-	"password": "password",
-	"dob":"25-12-2005",
-	"isAdult":true,
+	"dob": "1990-12-25",
 	"address": {
 		"street": "Jane Plains",
 		"suite": "Suite 779",
@@ -93,6 +86,8 @@ When creating a user, roles are referenced by name. A role that doesn't exist ye
 	}
 }
 ```
+
+`name`, `username`, `phone`, `emailPrimary`, `gender` and `dob` are required. A `username`, `phone` or `emailPrimary` that another person already has is answered with `409 Conflict`. The response adds `id`, `age`, `adult`, `owner` and the timestamps.
 
 ##### <a id="rbacusercreate">Create a user -> /rbac/user</a>
 ```json

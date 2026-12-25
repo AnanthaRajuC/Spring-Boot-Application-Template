@@ -1,15 +1,8 @@
 package io.github.anantharajuc.sbat.web.controllers;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ConfigurableApplicationContext;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -24,8 +17,6 @@ import io.github.anantharajuc.sbat.core_backend.api.ResourcePaths;
 import io.github.anantharajuc.sbat.core_backend.persistence.repositories.BuiltWithRepository;
 import io.github.anantharajuc.sbat.core_backend.user.service.UserQueryServiceImpl;
 import io.github.anantharajuc.sbat.core_backend.util.SiteProperties;
-import io.github.anantharajuc.sbat.example.crm.user.model.Person;
-import io.github.anantharajuc.sbat.example.crm.user.services.PersonQueryServiceImpl;
 import lombok.extern.log4j.Log4j2;
 
 /**
@@ -57,15 +48,6 @@ public class SpringBootApplicationTemplateController
 	@Autowired
 	private UserQueryServiceImpl userQueryServiceImpl;
 	
-	@Autowired
-    private PersonQueryServiceImpl personQueryServiceImpl;
-	
-	@GetMapping(value=ResourcePaths.SBAT.V1.PERSONS) 
-    public String persons(Model model) 
-	{
-		return "redirect:/sbat/listPersons";
-    }
-	  
 	@GetMapping(value=ResourcePaths.SBAT.V1.INDEX)
     public String index(Model model) 
 	{
@@ -141,43 +123,6 @@ public class SpringBootApplicationTemplateController
 		
 		return "pages/profile";
     }
-	
-	@GetMapping("/listPersonsByUsers")
-	public String listPersons(Model model)
-	{
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String currentPrincipalName = authentication.getName();
-        
-        log.info("currentPrincipalName : "+currentPrincipalName);
-        
-        model.addAttribute("personPage", personQueryServiceImpl.getPersonByUsername(currentPrincipalName)); 
-        
-		return "pages/listPersonsByUsers";
-	}
-	
-	@GetMapping("/listPersons")
-	public String listPersons(Model model, @RequestParam("page") Optional<Integer> page, @RequestParam("size") Optional<Integer> size)
-	{
-		final int currentPage = Math.max(1, page.orElse(1));
-        final int pageSize = Math.clamp(size.orElse(10), 1, 100);
-
-        Page<Person> personPage = personQueryServiceImpl.findPaginated(PageRequest.of(currentPage - 1, pageSize));
-
-        model.addAttribute("personPage", personPage);
-        
-        int totalPages = personPage.getTotalPages();
-        
-        if (totalPages > 0) 
-        {
-            List<Integer> pageNumbers = IntStream.rangeClosed(1, totalPages)
-								                .boxed()
-								                .collect(Collectors.toList());
-            
-            model.addAttribute("pageNumbers", pageNumbers);
-        }
-        
-		return "pages/listPersons";
-	}
 	
 	@PostMapping(value=ResourcePaths.SBAT.V1.CLOSE)
 	public String close()

@@ -95,7 +95,7 @@ curl -s -X POST localhost:8080/api/v1/auth/login -H 'Content-Type: application/j
      -d '{"username":"Admin1","password":"password"}'
 
 # 2. Call the API with the access token (the person APIs are also rate limited per X-api-key)
-curl -s localhost:8080/api/v1/person -H "Authorization: Bearer $ACCESS_TOKEN" -H 'X-api-key: FX001-demo'
+curl -s localhost:8080/api/v1/persons -H "Authorization: Bearer $ACCESS_TOKEN" -H 'X-api-key: FX001-demo'
 
 # 3. Exchange the refresh token for a new pair; the old refresh token stops working
 curl -s -X POST localhost:8080/api/v1/auth/refresh/token -H 'Content-Type: application/json' \

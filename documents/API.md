@@ -72,7 +72,7 @@ Errors raised by the REST controllers are returned as [RFC 9457](https://www.rfc
 
 ### API rate limiting
 
-Requests to the person APIs, `/api/v1/person/**` and `/api/v1/management/person/**`, must carry an `X-api-key` header. The key's prefix selects the tier; each key gets its own bucket that refills completely every 20 minutes.
+Requests to the person API, `/api/v1/persons/**`, must carry an `X-api-key` header. The key's prefix selects the tier; each key gets its own bucket that refills completely every 20 minutes.
 
 |     Tier     | Requests per 20 minutes |  API key prefix   |
 |--------------|-------------------------|-------------------|
@@ -96,10 +96,10 @@ Web UI sessions expire after 10 minutes of inactivity, after which the user has 
 
 The interactive [Swagger UI](http://localhost:8080/swagger-ui.html) lists every endpoint with its request and response models, and can call them. It is available in every profile except `production`. See [Documentation](DOCUMENTATION.MD).
 
-### Authentication, Person, Person Management and RBAC URLs
+### Authentication, Person and RBAC URLs
 
 - [Authentication APIs](AUTHENTICATION.MD)
-- [Person, Person Management and RBAC user management APIs](USER_ROLES.MD)
+- [Person and RBAC user management APIs](USER_ROLES.MD)
 
 ### Web UI URLs
 

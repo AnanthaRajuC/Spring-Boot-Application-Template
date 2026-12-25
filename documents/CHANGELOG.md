@@ -14,10 +14,16 @@ This project is using [Semantic Versioning 2.0.0](http://semver.org/)
 ### Upgrade notes
  - The seeded demo accounts (password `password`) are disabled at startup outside the `test` and `dev` profiles, including in existing databases. A demo account whose password was changed is not touched. If you relied on one of them, set `ADMIN_PASSWORD` to create an administrator.
  - `docker compose up` now requires `ADMIN_PASSWORD`.
+ - The sample person feature was rebuilt, in package `example.person`:
+   - `/api/v1/person` and `/api/v1/management/person` are replaced by one API, `/api/v1/persons`, with `/{id}` instead of `/id/{id}`. The `/username/{username}` and `/pageable` endpoints are gone; the list is always paged.
+   - Request and response bodies changed: no `password`, `age` and `adult` are computed from `dob`, dates are `yyyy-MM-dd`, `dob` is required, `PUT` replaces the whole person including the address. The `sbat-api-version` and `X-api-key` response headers are no longer echoed.
+   - Users other than administrators and trainees only see and change the records they created.
+   - Migration `V0_0_10` **drops `example_person.password`**, deleting the values stored in it.
 
 ### Fixes
  - Person lists could return stale data after a create, update or delete.
  - The login page pre-filled a demo account's credentials in every profile.
+ - The person API stored passwords as sent, and let every user with the `PERSON` role change or delete anyone's records.
 
 Modernization to Spring Boot 4 (#396, #401).
 

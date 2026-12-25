@@ -35,7 +35,7 @@ You can try the API with [Postman](https://www.postman.com/). Import the collect
 
 [![Postman](images/Postman.PNG)](images/Postman.PNG)
 
-To call protected endpoints, first send the **login** request, copy `authenticationToken` from the response and set it as the collection's **Bearer Token** (Authorization tab). Requests to the person APIs (`/api/v1/person/**`, `/api/v1/management/person/**`) also need an `X-api-key` header; the collection already sends one. See [API rate limiting](API.md#api-rate-limiting).
+To call protected endpoints, first send the **login** request, copy `authenticationToken` from the response and set it as the collection's **Bearer Token** (Authorization tab). Requests to the person API (`/api/v1/persons/**`) also need an `X-api-key` header; the collection already sends one. See [API rate limiting](API.md#api-rate-limiting).
 
 The [Swagger UI](http://localhost:8080/swagger-ui.html) offers the same, without installing anything: click **Authorize** and paste the token.
 
@@ -49,7 +49,7 @@ ab -n 10000 -c 100 -k "http://localhost:8080/api/personalized-hello?name=load-te
 
 ```shell
 ab -n 75 -c 10 -k -H "Authorization: Bearer $ACCESS_TOKEN" -H "X-api-key: PX001-$(date +%s)" \
-   http://localhost:8080/api/v1/management/person/id/1
+   http://localhost:8080/api/v1/persons/1
 ```
 
 * **-n** is the number of requests to make

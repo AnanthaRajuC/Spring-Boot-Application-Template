@@ -51,7 +51,7 @@
 				</tr>
 			</thead>
 			<tbody>
-				<tr th:each="person :${personPage}">
+				<tr th:each="person : ${personPage.content}">
 					<td th:text="${person.id}" />
 					<td th:text="${person.name}" />
 					<td th:text="${person.username}" />
@@ -65,7 +65,7 @@
 	</div>
 	
     <div th:if="${personPage.totalPages > 0}" class="pagination" th:each="pageNumber : ${pageNumbers}">
-		<a th:href="@{/sbat/listPersons(size=${personPage.size}, page=${pageNumber})}" th:text=${pageNumber} th:class="${pageNumber==personPage.number + 1} ? active"></a>
+		<a th:href="@{/sbat/listPersonsByUsers(size=${personPage.size}, page=${pageNumber})}" th:text=${pageNumber} th:class="${pageNumber==personPage.number + 1} ? active"></a>
     </div>
 
 </th:block>

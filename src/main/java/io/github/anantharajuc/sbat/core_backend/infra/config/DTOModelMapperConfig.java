@@ -4,7 +4,6 @@ import org.modelmapper.ModelMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import io.github.anantharajuc.sbat.example.crm.user.model.dto.PersonDTOModelAssembler;
 
 @Configuration
 public class DTOModelMapperConfig 
@@ -13,11 +12,5 @@ public class DTOModelMapperConfig
 	public ModelMapper modelMapper() 
 	{
 		return new ModelMapper();
-	}
-	
-	@Bean
-	public PersonDTOModelAssembler personDTOModelAssembler() 
-	{
-		return new PersonDTOModelAssembler();
 	}
 }

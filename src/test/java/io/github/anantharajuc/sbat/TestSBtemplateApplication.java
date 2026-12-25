@@ -7,10 +7,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -18,7 +16,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -30,7 +27,6 @@ import org.springframework.http.MediaType;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import com.jayway.jsonpath.JsonPath;
@@ -178,7 +174,7 @@ class TestSBtemplateApplication
 	{
 		String token = JsonPath.read(login("Admin1", PASSWORD), "$.authenticationToken");
 
-		for (String path : new String[] {"/api/v1/person", "/api/v1/management/person"})
+		for (String path : new String[] {"/api/v1/persons", "/api/v1/persons/1"})
 		{
 			mockMvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
 				.andExpect(status().isBadRequest());
@@ -197,11 +193,11 @@ class TestSBtemplateApplication
 
 		for (int i = 0; i < 25; i++)
 		{
-			mockMvc.perform(get("/api/v1/management/person/id/1").header(HttpHeaders.AUTHORIZATION, "Bearer " + token).header("X-api-key", apiKey))
+			mockMvc.perform(get("/api/v1/persons/1").header(HttpHeaders.AUTHORIZATION, "Bearer " + token).header("X-api-key", apiKey))
 				.andExpect(status().isOk());
 		}
 
-		mockMvc.perform(get("/api/v1/management/person/id/1").header(HttpHeaders.AUTHORIZATION, "Bearer " + token).header("X-api-key", apiKey))
+		mockMvc.perform(get("/api/v1/persons/1").header(HttpHeaders.AUTHORIZATION, "Bearer " + token).header("X-api-key", apiKey))
 			.andExpect(status().isTooManyRequests())
 			.andExpect(header().exists("X-Rate-Limit-Retry-After-Seconds"));
 	}
@@ -267,42 +263,6 @@ class TestSBtemplateApplication
 			.andExpect(status().isOk());
 	}
 
-	@Test
-	void personListsReflectWritesMadeThroughEitherApi() throws Exception
-	{
-		String token = JsonPath.read(login("Admin1", PASSWORD), "$.authenticationToken");
-		String apiKey = "BX001-cache-" + UUID.randomUUID();
-		int phone = 1_000_000;
-
-		for (String writePath : new String[] {"/api/v1/person", "/api/v1/management/person"})
-		{
-			String username = "cache-" + UUID.randomUUID().toString().substring(0, 8);
-			int before = personUsernames(token, apiKey).size();
-
-			String created = mockMvc.perform(authorized(post(writePath), token, apiKey).contentType(MediaType.APPLICATION_JSON)
-					.content(person(username, "Before Update", ++phone)))
-				.andExpect(status().is2xxSuccessful())
-				.andReturn().getResponse().getContentAsString();
-
-			Integer id = JsonPath.read(created, "$.id");
-
-			assertThat(personUsernames(token, apiKey)).hasSize(before + 1).contains(username);
-			assertThat(managedPersonNames(token, apiKey, username)).containsExactly("Before Update");
-
-			mockMvc.perform(authorized(put(writePath + "/id/" + id), token, apiKey).contentType(MediaType.APPLICATION_JSON)
-					.content(person(username, "After Update", phone)))
-				.andExpect(status().is2xxSuccessful());
-
-			assertThat(managedPersonNames(token, apiKey, username)).containsExactly("After Update");
-
-			mockMvc.perform(authorized(delete(writePath + "/id/" + id), token, apiKey))
-				.andExpect(status().is2xxSuccessful());
-
-			assertThat(personUsernames(token, apiKey)).hasSize(before).doesNotContain(username);
-			assertThat(managedPersonNames(token, apiKey, username)).isEmpty();
-		}
-	}
-
 	// ---------------------------------------------------------------------------------------------------- Account lifecycle
 
 	@Test
@@ -365,36 +325,6 @@ class TestSBtemplateApplication
 		return mockMvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(credentials(username, password)))
 			.andExpect(status().isOk())
 			.andReturn().getResponse().getContentAsString();
-	}
-
-	private List<String> personUsernames(String token, String apiKey) throws Exception
-	{
-		String body = mockMvc.perform(authorized(get("/api/v1/person"), token, apiKey))
-			.andExpect(status().isOk())
-			.andReturn().getResponse().getContentAsString();
-
-		return JsonPath.read(body, "$..personList[*].username");
-	}
-
-	private List<String> managedPersonNames(String token, String apiKey, String username) throws Exception
-	{
-		String body = mockMvc.perform(authorized(get("/api/v1/management/person"), token, apiKey))
-			.andExpect(status().isOk())
-			.andReturn().getResponse().getContentAsString();
-
-		return JsonPath.read(body, "$[?(@.username == '" + username + "')].name");
-	}
-
-	private static MockHttpServletRequestBuilder authorized(MockHttpServletRequestBuilder request, String token, String apiKey)
-	{
-		return request.header(HttpHeaders.AUTHORIZATION, "Bearer " + token).header("X-api-key", apiKey);
-	}
-
-	private static String person(String username, String name, int phone)
-	{
-		return "{\"name\":\"" + name + "\",\"username\":\"" + username + "\",\"emailPrimary\":\"" + username + "@example.com\","
-				+ "\"emailSecondary\":\"" + username + "@example.org\",\"phone\":" + phone + ",\"gender\":\"MALE\",\"age\":30,"
-				+ "\"password\":\"s3cretpw\",\"dob\":\"01-01-1990\",\"isAdult\":true}";
 	}
 
 	private void signup(String username) throws Exception
