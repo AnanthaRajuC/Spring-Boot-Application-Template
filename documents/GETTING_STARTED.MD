@@ -31,7 +31,7 @@ cp .env.example .env
 
 | Variable | Purpose |
 |----------|---------|
-| `SPRING_PROFILES_ACTIVE` | `test` (default, H2), `dev`, `qa`, `staging`, `production`. Add `postgres` last to use [PostgreSQL](#postgresql-instead-of-mysql). Set it as an environment variable, it is not read from `.env` |
+| `SPRING_PROFILES_ACTIVE` | `test` (default, H2), `dev`, `qa`, `staging`, `production`. Add `postgres` last to use [PostgreSQL](#postgresql-instead-of-mysql). An environment variable or `--spring.profiles.active` wins over `.env` |
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Database connection. `DB_PORT` defaults to 3306, or 5432 with `postgres` |
 | `JWT_KEY_STORE`, `JWT_KEY_STORE_PASSWORD`, `JWT_KEY_ALIAS` | RSA key used to sign access tokens, see [JWT signing key](#jwt-signing-key) |
 | `REMEMBER_ME_KEY` | Secret for remember-me cookies, random per start when unset |
@@ -87,9 +87,10 @@ CREATE USER sbat WITH PASSWORD 'choose-a-password';
 CREATE DATABASE sbat OWNER sbat;
 ```
 
-Add the `postgres` profile **after** the profile you would use with MySQL, for example with `export SPRING_PROFILES_ACTIVE=dev,postgres`. Then set the connection:
+Add the `postgres` profile **after** the profile you would use with MySQL, and set the connection, for example in `.env`:
 
 ```properties
+SPRING_PROFILES_ACTIVE=dev,postgres
 DB_HOST=localhost
 DB_PORT=5432
 DB_DATABASE=sbat
