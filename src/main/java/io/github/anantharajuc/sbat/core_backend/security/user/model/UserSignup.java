@@ -1,5 +1,6 @@
 package io.github.anantharajuc.sbat.core_backend.security.user.model;
 
+import io.github.anantharajuc.sbat.core_backend.security.user.password.ValidPassword;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -26,6 +27,6 @@ public class UserSignup
 
 	@ToString.Exclude
 	@NotBlank
-	@Size(min=8, max=100)
+	@ValidPassword
 	String password;
 }

@@ -80,7 +80,7 @@ When a request body fails validation, `errors` names each invalid field. The val
     "instance": "/api/v1/auth/signup",
     "errors": [
         { "field": "email", "message": "must be a well-formed email address" },
-        { "field": "password", "message": "size must be between 8 and 100" }
+        { "field": "password", "message": "must be at least 8 characters and at most 72 bytes long" }
     ]
 }
 ```

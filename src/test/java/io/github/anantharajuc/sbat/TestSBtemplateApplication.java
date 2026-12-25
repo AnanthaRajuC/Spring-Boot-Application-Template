@@ -331,6 +331,23 @@ class TestSBtemplateApplication
 	}
 
 	@Test
+	void passwordsBeyondWhatBcryptReadsAreRefusedNotCrashedOn() throws Exception
+	{
+		// 72 bytes is the limit, and "é" takes two of them.
+		for (String password : new String[] {"x".repeat(73), "é".repeat(37)})
+		{
+			mockMvc.perform(post("/api/v1/auth/signup").contentType(MediaType.APPLICATION_JSON)
+					.content("{\"username\":\"long-password\",\"email\":\"long-password@example.com\",\"password\":\"" + password + "\"}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors[0].field").value("password"));
+		}
+
+		mockMvc.perform(post("/api/v1/auth/login").with(fromIp("10.0.0.72")).contentType(MediaType.APPLICATION_JSON)
+				.content(credentials("johndoe", "x".repeat(200))))
+			.andExpect(status().isUnauthorized());
+	}
+
+	@Test
 	void expiredVerificationRemovesOnlyTheUnverifiedAccount() throws Exception
 	{
 		String username = "user-" + UUID.randomUUID().toString().substring(0, 8);

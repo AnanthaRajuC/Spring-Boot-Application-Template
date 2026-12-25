@@ -45,7 +45,7 @@ Users register with a username, an e-mail address and a password. The account st
 |-------------------------------------------------|--------|---------------------|
 |`http://localhost:8080/api/v1/auth/signup`       | POST   | [JSON](#signup)     |
 
-Validation: a valid e-mail address, a username of 3 to 50 characters and a password of 8 to 100 characters, otherwise `400 Bad Request`. An already registered username or e-mail address also gives `400`.
+Validation: a valid e-mail address, a username of 3 to 50 characters and a password of at least 8 characters and at most 72 bytes, otherwise `400 Bad Request`. An already registered username or e-mail address also gives `400`.
 
 ##### <a id="signup">Signup -> /api/v1/auth/signup</a>
 ```json
