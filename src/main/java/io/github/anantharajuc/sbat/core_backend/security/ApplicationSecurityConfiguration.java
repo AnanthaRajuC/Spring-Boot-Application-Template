@@ -62,6 +62,8 @@ public class ApplicationSecurityConfiguration
 			"/403",
 			"/sbat/index/**",
 			"/sbat/login",
+			"/sbat/forgot-password",
+			"/sbat/reset-password",
 			"/lang"
 	};
 
