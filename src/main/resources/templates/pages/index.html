@@ -32,65 +32,34 @@
 	<h1 th:text="#{index.main.callout}" />
 </div>-->
 
-<div class="d-flex justify-content-center align-items-center">
-  <div class="col-auto mb-3">
-    <div class="card shadow bg-white rounded" style="width: 18rem;">
-      <div class="card-body">
-        <h5 class="card-title">App Screenshots</h5>
-        <p class="card-text">Screenshots of various screens of the app</p>
-        <a href="#" class="btn btn-primary">Go somewhere</a>
-      </div>
-    </div>
-	</br>
-	<div class="card shadow bg-white rounded" style="width: 18rem;">
-      <div class="card-body">
-        <h5 class="card-title">Lorem ipsum dolor</h5>
-        <p class="card-text">consectetur adipiscing elit. Pellentesque faucibus</p>
-        <a href="#" class="card-link">Card link</a>
-        <a href="#" class="card-link">Another link</a>
+<div class="row justify-content-center g-3 mb-3">
+  <div class="col-md-4">
+    <div class="card shadow h-100">
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title" th:text="#{index.sample.title}"></h5>
+        <p class="card-text" th:text="#{index.sample.text}"></p>
+        <a class="btn btn-primary mt-auto align-self-start" th:href="@{/sbat/listPersons}" th:text="#{index.sample.link}"></a>
       </div>
     </div>
   </div>
-  </br>
-  <div class="col-auto mb-3">
-    <div class="card shadow bg-white rounded" style="width: 18rem;">
-      <div class="card-body">
-        <h5 class="card-title">sodales non. Maecenas</h5>
-        <p class="card-text">elit nec elementum commodo. Suspendisse eget</p>
-        <a href="#" class="btn btn-primary">Ut felis</a>
-      </div>
-    </div>
-	</br>
-	<div class="card shadow bg-white rounded" style="width: 18rem;">
-      <div class="card-body">
-        <h5 class="card-title">orbi tristique mauri</h5>
-        <p class="card-text">pien suscipit varius. Nullam dolor arc</p>
-        <a href="#" class="card-link">Card link</a>
-        <a href="#" class="card-link">Another link</a>
+  <div class="col-md-4">
+    <div class="card shadow h-100">
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title" th:text="#{index.api.title}"></h5>
+        <p class="card-text" th:text="#{index.api.text}"></p>
+        <a class="btn btn-primary mt-auto align-self-start" th:if="${@environment.getProperty('springdoc.swagger-ui.enabled') != 'false'}" th:href="@{/swagger-ui.html}" th:text="#{index.api.link}"></a>
       </div>
     </div>
   </div>
-  </br>
-  <div class="col-auto mb-3">
-    <div class="card shadow bg-white rounded" style="width: 18rem;">
-      <div class="card-body">
-        <h5 class="card-title">agittis arcu ornar</h5>
-        <p class="card-text">aesent eget lacus sagittis, bibendum eros id, commodtent.</p>
-        <a href="#" class="btn btn-primary">Pellentesque varius</a>
-      </div>
-    </div>
-	</br>
-	</br>
-	<div class="card shadow bg-white rounded" style="width: 18rem;">
-      <div class="card-body">
-        <h5 class="card-title">eger ut scelerisque ju</h5>
-        <p class="card-text">ugiat consequat tempor. Aliquam porta volutpat odio eu egest.</p>
-        <a href="#" class="card-link">Card link</a>
-        <a href="#" class="card-link">Another link</a>
+  <div class="col-md-4">
+    <div class="card shadow h-100">
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title" th:text="#{index.guide.title}"></h5>
+        <p class="card-text" th:text="#{index.guide.text}"></p>
+        <a class="btn btn-primary mt-auto align-self-start" href="https://github.com/AnanthaRajuC/Spring-Boot-Application-Template/blob/master/documents/ADD_A_FEATURE.md" th:text="#{index.guide.link}"></a>
       </div>
     </div>
   </div>
-  </br>
 </div>
 
 	<section class="cta-section text-center py-5 theme-bg-dark position-relative">

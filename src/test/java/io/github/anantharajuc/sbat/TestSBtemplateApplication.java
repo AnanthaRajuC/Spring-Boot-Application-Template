@@ -2,6 +2,7 @@ package io.github.anantharajuc.sbat;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
@@ -66,6 +67,16 @@ class TestSBtemplateApplication
 		mockMvc.perform(get("/sbat/login")).andExpect(status().isOk());
 		mockMvc.perform(get("/webjars/bootstrap/css/bootstrap.min.css")).andExpect(status().isOk());
 		mockMvc.perform(get("/")).andExpect(redirectedUrl("/sbat/index"));
+	}
+
+	@Test
+	void homePageLinksToTheSampleFeatureTheApiAndTheGuide() throws Exception
+	{
+		mockMvc.perform(get("/sbat/index"))
+			.andExpect(content().string(containsString("href=\"/sbat/listPersons\"")))
+			.andExpect(content().string(containsString("href=\"/swagger-ui.html\"")))
+			.andExpect(content().string(containsString("ADD_A_FEATURE.md")))
+			.andExpect(content().string(not(containsString("Lorem ipsum"))));
 	}
 
 	@Test
