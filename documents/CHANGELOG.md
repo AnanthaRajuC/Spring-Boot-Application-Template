@@ -9,7 +9,7 @@ CHANGELOG
 ================================================================================
 This project is using [Semantic Versioning 2.0.0](http://semver.org/)
 
-## Unreleased
+## 1.3.0 - 2026-12-25
 
 ### Added
  - Forgotten passwords: a mailed, single use reset link, with API endpoints and web pages. Signed in users can change their password.
@@ -28,7 +28,7 @@ This project is using [Semantic Versioning 2.0.0](http://semver.org/)
 
 ### Upgrade notes
  - **The clean up deletes data:** accounts that were never verified are removed, including old ones already in your database. Set `sbat.account.unverified-retention` to a long duration to keep them.
- - Migration `V0_0_11` adds the table `sbat_auth_password_reset_token`. If you added a migration with that number, renumber yours.
+ - Migration `V0_0_11` adds the table `sbat_auth_password_reset_token`. If your copy already has its own `V0_0_11`, for example from the feature guide in 1.2.0, keep yours and give `V0_0_11__SBAT_password_reset.sql` your next free version number in each database folder. Never renumber a script that has already run on a database.
  - Passwords now have a limit of 72 bytes instead of 100 characters.
  - Set up SMTP and `BASE_URL` to use password reset.
  - Signing in to the web UI now ends the same user's earlier session, on another browser or device. The API is not affected.
