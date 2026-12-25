@@ -13,7 +13,7 @@
 
 * **Sign-in that is already done:** form login for the web pages, JWT with rotating refresh tokens for the API, sign-up with e-mail verification and login throttling
 * **Roles and permissions** read from the database, with a user management API
-* **A sample feature to copy:** request and response types, pagination, caching, record ownership, HATEOAS links and tests, all in [one package](src/main/java/io/github/anantharajuc/sbat/example/person/) you can delete
+* **A sample feature to copy:** request and response types, pagination, caching, record ownership, HATEOAS links and tests, all in [one package](src/main/java/io/github/anantharajuc/sbat/example/person/) you can delete, plus a [guide to adding your own](documents/ADD_A_FEATURE.md)
 * **API conventions:** OpenAPI 3 and Swagger UI, RFC 9457 error responses, rate limiting per API key
 * **Data:** Spring Data JPA with Flyway migrations, MySQL or PostgreSQL, and in-memory H2 for development
 * **Operations:** non-root Docker image, Compose files, Actuator with Prometheus metrics, GitHub Actions
@@ -46,7 +46,7 @@ With only **Docker**, against a real MySQL:
 docker compose -f compose.local.yml up --build   # http://localhost:8080 , reachable from this machine only
 ```
 
-Prefer PostgreSQL? Use `compose.local.postgres.yml` instead.
+Sign-up e-mails land in a local inbox at http://localhost:8025. Prefer PostgreSQL? Use `compose.local.postgres.yml` instead.
 
 With **neither**, open the repository in a [dev container](.devcontainer/devcontainer.json) (VS Code Dev Containers or GitHub Codespaces) and run `./mvnw spring-boot:run` there.
 
@@ -120,7 +120,7 @@ For PostgreSQL 17, run `docker compose -f docker-compose.postgres.yml up --build
 
 | | |
 |---|---|
-| Start here | [Getting started](documents/GETTING_STARTED.MD) · [Architecture](documents/ARCHITECTURE.md) · [Installation](documents/INSTALLATION.MD) |
+| Start here | [Getting started](documents/GETTING_STARTED.MD) · [Add your own feature](documents/ADD_A_FEATURE.md) · [Architecture](documents/ARCHITECTURE.md) · [Installation](documents/INSTALLATION.MD) |
 | Security | [Authentication](documents/AUTHENTICATION.MD) · [Users and roles](documents/USER_ROLES.MD) |
 | API | [Reference](documents/API.md) · [Testing](documents/TESTING.MD) · [Swagger and Postman](documents/DOCUMENTATION.MD) |
 | Run and ship | [Docker](documents/DOCKER.md) · [Deployment](documents/DEPLOYMENT.md) · [Code coverage](documents/CODE_COVERAGE.MD) |

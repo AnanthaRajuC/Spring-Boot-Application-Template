@@ -28,7 +28,7 @@ You need Java 21, or the [dev container](.devcontainer/devcontainer.json).
 1. Fork the repository and branch from `master`.
 2. Add a test for the behaviour you change.
 3. Update the documentation and [changelog](documents/CHANGELOG.md) when users will notice the change.
-4. Never edit a database migration that is already on `master`, add a new one. Add it for H2, MySQL and PostgreSQL, with the same version number.
+4. Never edit a database migration that is already on `master`, add a new one. Add it for H2, MySQL and PostgreSQL, with the same version number. [Add your own feature](documents/ADD_A_FEATURE.md) shows the whole pattern.
 5. Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) messages, such as `fix:`, `feat:` or `docs:`.
 
 Please follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately by e-mail to

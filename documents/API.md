@@ -70,6 +70,21 @@ Errors raised by the REST controllers are returned as [RFC 9457](https://www.rfc
 }
 ```
 
+When a request body fails validation, `errors` names each invalid field. The values that were sent are not repeated.
+
+```json
+{
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid request content.",
+    "instance": "/api/v1/auth/signup",
+    "errors": [
+        { "field": "email", "message": "must be a well-formed email address" },
+        { "field": "password", "message": "size must be between 8 and 100" }
+    ]
+}
+```
+
 ### API rate limiting
 
 Requests to the person API, `/api/v1/persons/**`, must carry an `X-api-key` header. The key's prefix selects the tier; each key gets its own bucket that refills completely every 20 minutes.

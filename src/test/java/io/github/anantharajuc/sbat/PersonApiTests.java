@@ -152,6 +152,9 @@ class PersonApiTests
 		int secondId = john.create(second);
 
 		john.send(post(PERSONS), "{}").andExpect(status().isBadRequest());
+		john.send(post(PERSONS), new Sample().json().replace("Bengaluru", "x".repeat(101)))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.errors[0].field").value("address.city"));
 		john.send(post(PERSONS), new Sample().json().replace("1990-01-01", "2999-01-01")).andExpect(status().isBadRequest());
 		john.send(post(PERSONS), first.json()).andExpect(status().isConflict());
 		john.send(put(PERSONS + "/" + secondId), first.json()).andExpect(status().isConflict());

@@ -23,7 +23,7 @@
 *	**Login throttling:** a client IP is blocked after 5 failed logins while other clients are not.
 *	**Account lifecycle:** sign-up validation, login only after e-mail verification, expired verification links remove only the unverified account.
 
-When Docker is available, the `Postgres*Tests` classes run these tests again against a real PostgreSQL, started by [Testcontainers](https://testcontainers.com/). Without Docker they are skipped.
+When Docker is available, the `MySql*Tests` and `Postgres*Tests` classes run these tests again against a real MySQL and a real PostgreSQL, started by [Testcontainers](https://testcontainers.com/). They also check that the migrations create the schema the entities expect. Without Docker they are skipped.
 
 Outgoing e-mail is replaced by a mock (`@MockitoBean JavaMailSender`), so no SMTP server is needed.
 

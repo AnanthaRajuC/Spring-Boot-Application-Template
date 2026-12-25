@@ -9,6 +9,23 @@ CHANGELOG
 ================================================================================
 This project is using [Semantic Versioning 2.0.0](http://semver.org/)
 
+## Unreleased
+
+### Added
+ - [Add your own feature](ADD_A_FEATURE.md), a walkthrough from database table to tested endpoint.
+ - API validation errors list each invalid field in `errors`.
+ - The local Compose setups include [Mailpit](https://mailpit.axllent.org/), so sign-up works end to end.
+ - Integration tests against a real MySQL with Testcontainers, skipped when Docker is not available.
+
+### Fixed
+ - `SPRING_PROFILES_ACTIVE` in `.env` was ignored.
+ - The home page had placeholder cards with dead links and an advert for a third-party template.
+ - The login page had a dead link labelled "Password".
+ - Accented characters in the Spanish texts were unreadable.
+
+### Upgrade notes
+ - If your `.env` already sets `SPRING_PROFILES_ACTIVE`, it now takes effect. An environment variable or `--spring.profiles.active` still wins.
+
 ## 1.1.0 - 2026-12-25
 
 ### PostgreSQL support

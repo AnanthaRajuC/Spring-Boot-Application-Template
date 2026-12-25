@@ -106,7 +106,7 @@ Configuration is read from `application.properties` and the active profile's fil
 │   └── test
 │       └── java/io/github/anantharajuc/sbat
 │           ├── TestSBtemplateApplication.java   Integration tests
-│           └── Postgres*Tests.java              The same tests against PostgreSQL (needs Docker)
+│           └── MySql*Tests, Postgres*Tests      The same tests against real databases (needs Docker)
 ├── .env.example                             Template for a local, git-ignored .env file
 ├── Dockerfile                               Multi-stage image build
 ├── docker-compose.yml                       MySQL + application

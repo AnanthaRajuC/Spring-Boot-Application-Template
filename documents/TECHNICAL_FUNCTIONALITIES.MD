@@ -26,7 +26,7 @@
       <li>[ ] Quartz Scheduler</li>
       <li>[ ] Multiple Databases</li>
       <li>[ ] <a href="https://www.jooq.org/">jOOQ</a></li>
-      <li>[ ] Testcontainers based tests against MySQL</li>
+      <li>[x] Testcontainers based tests against MySQL and PostgreSQL</li>
       <li>[ ] Spring Boot Admin</li>
       <li>[ ] NoSQL (MongoDB)</li>
       <li>[ ] Multitenancy</li>
