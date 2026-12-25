@@ -48,6 +48,9 @@
 	<properties>
 		<java.version>21</java.version>
 
+		<!--  Newer than the version Spring Boot manages, which has known vulnerabilities. Remove once Spring Boot catches up.  -->
+		<postgresql.version>42.7.15</postgresql.version>
+
 		<!--  Dependencies versions properties  -->
 		<bootstrap.version>5.3.8</bootstrap.version>
 		<jquery.version>3.7.1</jquery.version>
