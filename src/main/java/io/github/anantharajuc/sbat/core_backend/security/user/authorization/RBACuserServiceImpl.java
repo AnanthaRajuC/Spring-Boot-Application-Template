@@ -12,6 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import io.github.anantharajuc.sbat.core_backend.infra.exception.OtherExceptions;
 import io.github.anantharajuc.sbat.core_backend.infra.exception.ResourceNotFoundException;
+import io.github.anantharajuc.sbat.core_backend.security.jwt.repository.RefreshTokenRepository;
+import io.github.anantharajuc.sbat.core_backend.security.jwt.repository.VerificationTokenRepository;
 import io.github.anantharajuc.sbat.core_backend.security.user.model.Permission;
 import io.github.anantharajuc.sbat.core_backend.security.user.model.Role;
 import io.github.anantharajuc.sbat.core_backend.security.user.model.User;
@@ -38,6 +40,8 @@ public class RBACuserServiceImpl implements RBACuserService
 	private final UserRepository userRepository;
 	private final RoleRepository roleRepository;
 	private final PermissionRepository permissionRepository;
+	private final VerificationTokenRepository verificationTokenRepository;
+	private final RefreshTokenRepository refreshTokenRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final ModelMapper modelMapper;
 
@@ -83,6 +87,10 @@ public class RBACuserServiceImpl implements RBACuserService
 				.findByUsername(username)
 				.orElseThrow(() -> new ResourceNotFoundException("User", "username", username));
 
+		// Anyone who signed up has a verification token pointing at them.
+		verificationTokenRepository.deleteByUser(user);
+		// Refresh tokens are tied to the username, which may be registered again.
+		refreshTokenRepository.deleteByUsername(user.getUsername());
 		userRepository.delete(user);
 
 		return ResponseEntity

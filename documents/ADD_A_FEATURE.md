@@ -10,7 +10,7 @@ Paths and code below use the application's base package, `io.github.anantharajuc
 
 Flyway builds the database from numbered scripts, one folder per database. Add the next free version number to **each** folder, and never edit a script that is already on `master`.
 
-For H2 and MySQL, in `src/main/resources/data/h2db/migrations/V0_0_11__book_table.sql` and `src/main/resources/data/mysql/migrations/V0_0_11__book_table.sql`:
+For H2 and MySQL, in `src/main/resources/data/h2db/migrations/V0_0_12__book_table.sql` and `src/main/resources/data/mysql/migrations/V0_0_12__book_table.sql`:
 
 ```sql
 CREATE TABLE book (
@@ -25,7 +25,7 @@ CREATE TABLE book (
 );
 ```
 
-For PostgreSQL, in `src/main/resources/data/postgresql/migrations/V0_0_11__book_table.sql`:
+For PostgreSQL, in `src/main/resources/data/postgresql/migrations/V0_0_12__book_table.sql`:
 
 ```sql
 CREATE TABLE book (
@@ -42,7 +42,7 @@ CREATE TABLE book (
 
 ### 2. Say who may do what
 
-Endpoints ask for permissions, and roles hold them. Here administrators manage books and other users only read them. This script is the same for every database. Put it in `src/main/resources/data/h2db/migrations/V0_0_12__book_permissions.sql`, `src/main/resources/data/mysql/migrations/V0_0_12__book_permissions.sql` and `src/main/resources/data/postgresql/migrations/V0_0_12__book_permissions.sql`:
+Endpoints ask for permissions, and roles hold them. Here administrators manage books and other users only read them. This script is the same for every database. Put it in `src/main/resources/data/h2db/migrations/V0_0_13__book_permissions.sql`, `src/main/resources/data/mysql/migrations/V0_0_13__book_permissions.sql` and `src/main/resources/data/postgresql/migrations/V0_0_13__book_permissions.sql`:
 
 ```sql
 INSERT INTO sbat_auth_permission (name, created_by, last_modified_by) VALUES ('BOOK_CREATE', 'Installation', 'Installation');

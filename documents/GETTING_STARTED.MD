@@ -36,8 +36,10 @@ cp .env.example .env
 | `JWT_KEY_STORE`, `JWT_KEY_STORE_PASSWORD`, `JWT_KEY_ALIAS` | RSA key used to sign access tokens, see [JWT signing key](#jwt-signing-key) |
 | `REMEMBER_ME_KEY` | Secret for remember-me cookies, random per start when unset |
 | `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `ADMIN_EMAIL` | Administrator created at startup if the username is not taken. Password of at least 12 characters; defaults `admin` and `admin@localhost` |
-| `MAIL_PROTOCOL`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP server for sign-up verification e-mails |
-| `BASE_URL` | Public URL used in verification links, defaults to `http://localhost:8080` |
+| `MAIL_PROTOCOL`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP server for verification and password reset e-mails |
+| `BASE_URL` | Public URL used in the links of those e-mails, defaults to `http://localhost:8080` |
+| `CORS_ALLOWED_ORIGINS` | Origins of web front ends that may call the API from a browser, comma separated, such as `https://app.example.com`. None by default |
+| `LOGGING_STRUCTURED_FORMAT_CONSOLE` | Set to `ecs` or `logstash` for JSON log lines, each with its `requestId`. Environment variable only |
 | `SITE_LOGO`, `SITE_INITIALS`, `SITE_TITLE`, `SITE_DESCRIPTION` | Home page branding |
 | `FORWARD_HEADERS_STRATEGY` | Set to `native` or `framework` when running behind a reverse proxy, so client IPs (used for login throttling) and the `https` scheme are detected correctly |
 | `SSL_ENABLED`, `SSL_KEY_STORE`, `SSL_KEY_STORE_PASSWORD` | Serve HTTPS directly from the application |

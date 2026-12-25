@@ -16,6 +16,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.core.Ordered;
 import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 import io.github.anantharajuc.sbat.core_backend.service.impl.OtherServicesImpl;
 import lombok.AllArgsConstructor;
@@ -32,6 +33,7 @@ import lombok.extern.log4j.Log4j2;
 // Outside of the transaction, so that entries are evicted after the commit.
 @EnableCaching(order=Ordered.LOWEST_PRECEDENCE - 1)
 @EnableAsync
+@EnableScheduling
 @Log4j2
 @AllArgsConstructor
 public class SBtemplateApplication implements CommandLineRunner

@@ -32,10 +32,8 @@
 		<div class="row">
 			<div class="d-flex justify-content-center">
 				<div class="col-md-6 col-md-offset-3 text-center">
-					<div th:if="${param.error}" class="alert alert-danger alert-dismissible" role="alert">
-						<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-						<p th:text="#{v}" /> 
-					</div>
+					<div th:if="${param.passwordReset}" class="alert alert-success" role="alert" th:text="#{password.reset.done}"></div>
+					<div th:if="${param.expired}" class="alert alert-warning" role="alert" th:text="#{login.session.expired}"></div>
 					<div th:if="${param.logout}" class="alert alert-success alert-dismissible" role="alert">
 						<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 						<p th:text="#{login.logout.success}" /> 
@@ -81,7 +79,7 @@
 											<div class="mb-3">
 												<button value="submit" type="submit" th:text="#{login.submit.text}" class="btn btn-primary" /> 
 											</div>
-										</form> </div>
+										</form> <a th:href="@{/sbat/forgot-password}" th:text="#{password.forgot.link}"></a> </div>
 								</div>
 							</div>
 						</div>

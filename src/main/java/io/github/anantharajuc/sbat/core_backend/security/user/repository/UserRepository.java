@@ -27,6 +27,8 @@ public interface UserRepository extends JpaRepository<User, Long>
      */
 	Optional<User> findByUsername(@NotBlank String username);
 
+	Optional<User> findFirstByEmailIgnoreCase(String email);
+
 	boolean existsByUsernameIgnoreCaseOrEmailIgnoreCase(String username, String email);
 
 	/** Whether at least one user with the given role is able to log in. */

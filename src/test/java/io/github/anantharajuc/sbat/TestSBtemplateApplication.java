@@ -4,11 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -328,6 +331,48 @@ class TestSBtemplateApplication
 					.content("{" + taken + ",\"password\":\"long-enough-password\"}"))
 				.andExpect(status().isBadRequest());
 		}
+	}
+
+	@Test
+	void passwordsBeyondWhatBcryptReadsAreRefusedNotCrashedOn() throws Exception
+	{
+		// 72 bytes is the limit, and "é" takes two of them.
+		for (String password : new String[] {"x".repeat(73), "é".repeat(37)})
+		{
+			mockMvc.perform(post("/api/v1/auth/signup").contentType(MediaType.APPLICATION_JSON)
+					.content("{\"username\":\"long-password\",\"email\":\"long-password@example.com\",\"password\":\"" + password + "\"}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors[0].field").value("password"));
+		}
+
+		mockMvc.perform(post("/api/v1/auth/login").with(fromIp("10.0.0.72")).contentType(MediaType.APPLICATION_JSON)
+				.content(credentials("johndoe", "x".repeat(200))))
+			.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void anAdministratorCanDeleteAUserWhoSignedUp() throws Exception
+	{
+		String username = "user-" + UUID.randomUUID().toString().substring(0, 8);
+
+		signup(username);
+		mockMvc.perform(get("/api/v1/auth/verification/" + verificationTokenFor(username).getToken())).andExpect(status().isOk());
+		String session = login(username, "s3cret-password");
+
+		mockMvc.perform(delete("/rbac/user/" + username).with(httpBasic("Admin1", PASSWORD))).andExpect(status().isOk());
+
+		assertThat(userRepository.findByUsername(username)).isEmpty();
+		// The refresh token must not work for whoever registers the name next.
+		mockMvc.perform(post("/api/v1/auth/refresh/token").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"token\":\"" + JsonPath.read(session, "$.refreshToken") + "\"}"))
+			.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void otherOriginsMayNotCallTheApiByDefault() throws Exception
+	{
+		mockMvc.perform(options("/api/v1/persons").header("Origin", "https://app.example.com").header("Access-Control-Request-Method", "GET"))
+			.andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
 	}
 
 	@Test

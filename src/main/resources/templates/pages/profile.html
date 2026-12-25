@@ -65,6 +65,29 @@
 		</table>
 
 	</div>
+
+	<div class="row mt-4">
+		<div class="col-md-6 col-lg-4">
+			<h3 th:text="#{password.change.title}"></h3>
+			<div th:if="${param.passwordChanged}" class="alert alert-success" role="alert" th:text="#{password.change.done}"></div>
+			<div th:if="${param.passwordProblem}" class="alert alert-danger" role="alert" th:text="#{${param.passwordProblem[0]}}"></div>
+			<form th:action="@{/sbat/profile/password}" method="post">
+				<div class="mb-3">
+					<label for="currentPassword" class="form-label" th:text="#{password.current}"></label>
+					<input type="password" id="currentPassword" name="currentPassword" class="form-control" autocomplete="current-password" required />
+				</div>
+				<div class="mb-3">
+					<label for="newPassword" class="form-label" th:text="#{password.new}"></label>
+					<input type="password" id="newPassword" name="newPassword" class="form-control" minlength="8" autocomplete="new-password" required />
+				</div>
+				<div class="mb-3">
+					<label for="confirmation" class="form-label" th:text="#{password.confirm}"></label>
+					<input type="password" id="confirmation" name="confirmation" class="form-control" minlength="8" autocomplete="new-password" required />
+				</div>
+				<button type="submit" class="btn btn-primary" th:text="#{password.change.submit}"></button>
+			</form>
+		</div>
+	</div>
 	
 </th:block>
 	

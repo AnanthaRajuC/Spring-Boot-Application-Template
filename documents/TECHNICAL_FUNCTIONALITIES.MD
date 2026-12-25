@@ -6,7 +6,10 @@
       <li>[x] <a href="https://en.wikipedia.org/wiki/Light-on-dark_color_scheme">Dark Mode</a></li>
       <li>[x] <a href="https://spring.io/projects/spring-security">Spring Security</a> RBAC, Session Timeout, CSRF protection for the web UI</li>
       <li>[x] <a href="https://jwt.io/">JSON Web Token</a> based API authentication with rotating, single-use refresh tokens</li>
-      <li>[x] E-mail verification of new accounts</li>
+      <li>[x] E-mail verification of new accounts, with resend and clean up of accounts never verified</li>
+      <li>[x] Password reset by e-mail and password change</li>
+      <li>[x] CORS settings for a separate front end</li>
+      <li>[x] Request ids in logs and error responses</li>
       <li>[x] Login throttling per client IP</li>
       <li>[x] API <a href="https://en.wikipedia.org/wiki/Rate_limiting">Rate Limiting</a></li>
       <li>[x] <a href="https://docs.spring.io/spring-data/jpa/reference/auditing.html">JPA Auditing via AuditorAware Interface</a></li>

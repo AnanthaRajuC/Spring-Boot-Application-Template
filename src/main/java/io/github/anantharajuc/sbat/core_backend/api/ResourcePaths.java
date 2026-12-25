@@ -31,9 +31,12 @@ public class ResourcePaths
 			
 			public static final String SIGNUP        = "/signup";
 			public static final String VERIFICATION  = "/verification/{token}";
+			public static final String RESEND_VERIFICATION = "/verification/resend";
 			public static final String LOGIN         = "/login"; 	
 			public static final String REFRESH_TOKEN = "/refresh/token";
 			public static final String LOGOUT        = "/logout";
+			public static final String FORGOT_PASSWORD = "/password/forgot";
+			public static final String RESET_PASSWORD  = "/password/reset";
 		}
 	}
     
@@ -46,6 +49,7 @@ public class ResourcePaths
     		private V1() {}
     		
     		public static final String ROOT           = ROOT_API_V1 + NAME;            /*	/api/v1/user                */
+    		public static final String PASSWORD       = "/password";
     	}
     }
     

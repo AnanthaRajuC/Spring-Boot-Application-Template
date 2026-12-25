@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import io.github.anantharajuc.sbat.core_backend.security.user.password.ValidPassword;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
@@ -50,6 +51,7 @@ public class User extends AuditEntity
 	private static final long serialVersionUID = 1L;
 
 	@ToString.Exclude
+	@ValidPassword(min=0)
 	@JsonProperty(access=JsonProperty.Access.WRITE_ONLY)
 	@Column(name="password")
 	@Schema(description="A secret word/phrase used to gain access to the application.", example="$+r0nG10$$w0rD")

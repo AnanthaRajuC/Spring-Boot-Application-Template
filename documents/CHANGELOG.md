@@ -9,6 +9,30 @@ CHANGELOG
 ================================================================================
 This project is using [Semantic Versioning 2.0.0](http://semver.org/)
 
+## Unreleased
+
+### Added
+ - Forgotten passwords: a mailed, single use reset link, with API endpoints and web pages. Signed in users can change their password.
+ - The verification e-mail can be sent again.
+ - An hourly clean up of accounts never verified and of expired tokens.
+ - `CORS_ALLOWED_ORIGINS` lets a web front end on another address call the API.
+ - A request id on every log line of a request, in the `X-Request-Id` response header and in problem details. JSON logs through `LOGGING_STRUCTURED_FORMAT_CONSOLE`.
+ - The production Compose files pass on the mail, `BASE_URL` and CORS settings.
+ - An "In plain words" introduction in the README.
+
+### Fixed
+ - A password of more than 72 bytes caused a 500 error.
+ - An administrator could not delete a user who had signed up.
+ - A failed web login showed a missing message key above the form.
+ - The web UI's limit of one session per user had no effect.
+
+### Upgrade notes
+ - **The clean up deletes data:** accounts that were never verified are removed, including old ones already in your database. Set `sbat.account.unverified-retention` to a long duration to keep them.
+ - Migration `V0_0_11` adds the table `sbat_auth_password_reset_token`. If you added a migration with that number, renumber yours.
+ - Passwords now have a limit of 72 bytes instead of 100 characters.
+ - Set up SMTP and `BASE_URL` to use password reset.
+ - Signing in to the web UI now ends the same user's earlier session, on another browser or device. The API is not affected.
+
 ## 1.2.0 - 2026-12-25
 
 ### Added

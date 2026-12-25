@@ -56,7 +56,7 @@
         <tr><td><code>JWT_KEY_STORE</code>, <code>JWT_KEY_STORE_PASSWORD</code>, <code>JWT_KEY_ALIAS</code></td><td>RSA key used to sign access tokens. Required in production: without it a temporary key is generated at startup and tokens stop working on restart</td></tr>
         <tr><td><code>REMEMBER_ME_KEY</code></td><td>Secret for remember-me cookies, random per start when unset</td></tr>
         <tr><td><code>MAIL_HOST</code>, <code>MAIL_PORT</code>, <code>MAIL_USERNAME</code>, <code>MAIL_PASSWORD</code></td><td>SMTP server for sign-up verification e-mails</td></tr>
-        <tr><td><code>BASE_URL</code></td><td>Public URL used in verification links</td></tr>
+        <tr><td><code>BASE_URL</code></td><td>Public URL used in e-mail links</td></tr>
       </tbody>
     </table>
     <p>Create a JWT signing key store (keep it out of the repository):</p>
@@ -114,6 +114,8 @@ curl -s -X POST localhost:8080/api/v1/auth/refresh/token -H 'Content-Type: appli
       <tbody>
         <tr><td><code>/api/v1/auth/signup</code>, <code>/login</code>, <code>/refresh/token</code>, <code>/logout</code></td><td>POST</td><td>Public</td></tr>
         <tr><td><code>/api/v1/auth/verification/{token}</code></td><td>GET</td><td>Public</td></tr>
+        <tr><td><code>/api/v1/auth/verification/resend</code>, <code>/password/forgot</code>, <code>/password/reset</code></td><td>POST</td><td>Public</td></tr>
+        <tr><td><code>/api/v1/user/password</code></td><td>POST</td><td>The user themselves</td></tr>
         <tr><td><code>/api/v1/persons</code>, <code>/api/v1/persons/{id}</code></td><td>GET, POST, PUT, DELETE</td><td>Matching PERSON_* permission. ADMIN: every record; ADMINTRAINEE: reads every record; others: only their own</td></tr>
         <tr><td><code>/api/v1/user/username/{username}</code></td><td>GET</td><td>The user themselves</td></tr>
         <tr><td><code>/rbac/user</code>, <code>/rbac/user/{username}</code></td><td>GET, POST, DELETE</td><td>ADMIN</td></tr>

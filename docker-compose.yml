@@ -48,6 +48,14 @@ services:
       # Administrator created on first start. The demo accounts are disabled in this profile.
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@localhost}
+      # SMTP server for the verification and password reset e-mails, and the public address used in their links.
+      MAIL_HOST: ${MAIL_HOST:-localhost}
+      MAIL_PORT: ${MAIL_PORT:-2525}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      BASE_URL: ${BASE_URL:-http://localhost:8080}
+      # Web front ends on other addresses that may call the API, comma separated.
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD, at least 12 characters}
       # Plain HTTP on localhost; set to true behind TLS.
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}

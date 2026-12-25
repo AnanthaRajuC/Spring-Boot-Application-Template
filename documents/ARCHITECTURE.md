@@ -66,10 +66,11 @@ Configuration is read from `application.properties` and the active profile's fil
 │   │   │       ├── core_backend
 │   │   │       │   ├── api                              Resource paths, API header names
 │   │   │       │   │   └── rate_limiting                Bucket4j rate limiting
-│   │   │       │   ├── email                            Verification e-mails
+│   │   │       │   ├── email                            Verification and password reset e-mails
 │   │   │       │   ├── infra
 │   │   │       │   │   ├── config                       Jackson, OpenAPI, i18n, MVC, ModelMapper configuration
-│   │   │       │   │   └── exception                    Exceptions and the REST error handler
+│   │   │       │   │   ├── exception                    Exceptions and the REST error handler
+│   │   │       │   │   └── web                          Request ids
 │   │   │       │   ├── monitoring                       Custom actuator endpoint
 │   │   │       │   ├── persistence
 │   │   │       │   │   ├── auditing                     JPA auditing (created/modified by and date)
@@ -79,7 +80,8 @@ Configuration is read from `application.properties` and the active profile's fil
 │   │   │       │   │   ├── jwt                          Key pair, token issuing, refresh and verification tokens
 │   │   │       │   │   └── user                         Users, roles, permissions
 │   │   │       │   │       ├── authentication           Sign-up, login, verification, login throttling
-│   │   │       │   │       └── authorization            RBAC user management API
+│   │   │       │   │       ├── authorization            RBAC user management API
+│   │   │       │   │       └── password                 Forgotten and changed passwords
 │   │   │       │   ├── service                          Application settings, Postman Echo sample client
 │   │   │       │   ├── user                             "Current user" API
 │   │   │       │   └── util                             Site branding properties

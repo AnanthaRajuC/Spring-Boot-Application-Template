@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 import static org.springframework.http.HttpStatus.OK;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
 @RestController
 @RequestMapping(value=ResourcePaths.Authentication.V1.ROOT)
@@ -43,6 +45,18 @@ public class AuthenticationController
 	{
         return new ResponseEntity<>(authenticationServiceImpl.verifyAccount(token), OK);
     }
+
+	public record Resend(@NotBlank @Email String email)
+	{
+	}
+
+	@PostMapping(value=ResourcePaths.Authentication.V1.RESEND_VERIFICATION)
+	public String resendVerification(@Valid @RequestBody Resend request)
+	{
+		authenticationServiceImpl.resendVerification(request.email());
+
+		return "If an account with that address is waiting to be verified, a new e-mail is on its way.";
+	}
 
 	@PostMapping(value=ResourcePaths.Authentication.V1.LOGIN)
     public AuthenticationResponse login(@Valid @RequestBody UserLogin userLogin)

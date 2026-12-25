@@ -70,6 +70,8 @@ Errors raised by the REST controllers are returned as [RFC 9457](https://www.rfc
 }
 ```
 
+Every response has an `X-Request-Id` header, and problem details repeat it as `requestId`. It is on every log line of that request. Send your own `X-Request-Id` (letters, digits, `.`, `_`, `-`, at most 64 characters) to follow a request across systems.
+
 When a request body fails validation, `errors` names each invalid field. The values that were sent are not repeated.
 
 ```json
@@ -80,7 +82,7 @@ When a request body fails validation, `errors` names each invalid field. The val
     "instance": "/api/v1/auth/signup",
     "errors": [
         { "field": "email", "message": "must be a well-formed email address" },
-        { "field": "password", "message": "size must be between 8 and 100" }
+        { "field": "password", "message": "must be at least 8 characters and at most 72 bytes long" }
     ]
 }
 ```
