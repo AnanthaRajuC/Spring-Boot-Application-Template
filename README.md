@@ -69,12 +69,32 @@ Features include but not limited to:
 
 ## Quick start
 
-Requirements: **Java 21**. Maven is provided through the wrapper.
+### 1. Make it yours
+
+Click **Use this template** on GitHub (or clone the repository), then give the project your own names:
+
+```bash
+java scripts/Rename.java --package com.acme.shop --name shop-service   # optional: --title "Shop Service" --group com.acme
+```
+
+This renames the Java package, application class, Maven coordinates, jar and image names and titles, then removes itself. Run it once, before you start changing things. It lists what it leaves for you to decide, such as the licence and the pages that still link here.
+
+### 2. Run it
+
+With **Java 21** (Maven is provided through the wrapper):
 
 ```bash
 ./mvnw spring-boot:run        # http://localhost:8080 , in-memory H2 database (default "test" profile)
 ./mvnw verify                 # tests + coverage report in target/site/jacoco/index.html
 ```
+
+With only **Docker**, against a real MySQL:
+
+```bash
+docker compose -f compose.local.yml up --build   # http://localhost:8080 , reachable from this machine only
+```
+
+With **neither**, open the repository in a [dev container](.devcontainer/devcontainer.json) (VS Code Dev Containers or GitHub Codespaces) and run `./mvnw spring-boot:run` there.
 
 Seeded users (password `password`): `Admin1`, `Admin2` (ROLE_ADMIN), `AdminTrainee1`, `AdminTrainee2` (ROLE_ADMINTRAINEE), `johndoe`, `janedoe` (ROLE_PERSON).
 They work only in the local `test` (default) and `dev` profiles. Everywhere else they are disabled at startup. To get an administrator there, set `ADMIN_PASSWORD` (see [Configuration](#configuration)).
@@ -130,6 +150,8 @@ keytool -genkeypair -alias sbat -keyalg RSA -keysize 2048 -validity 3650 \
 > **Security note:** earlier versions of this repository committed a JWT key store (`redditclone.jks`) and an SSL key store, with their passwords. Both have been removed, but they remain in the Git history: if you deployed an earlier version, generate new keys as shown above and never reuse those files.
 
 ### Docker
+
+To try the application, use `compose.local.yml` as in [Quick start](#quick-start). To deploy it, `docker-compose.yml` runs the production profile and needs your own secrets, plus the key store described above:
 
 ```bash
 export DB_PASSWORD=... DB_ROOT_PASSWORD=... JWT_KEY_STORE_PASSWORD=... REMEMBER_ME_KEY=$(openssl rand -base64 32)

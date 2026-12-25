@@ -11,6 +11,11 @@ This project is using [Semantic Versioning 2.0.0](http://semver.org/)
 
 ## Unreleased
 
+### Getting started
+ - `java scripts/Rename.java --package ... --name ...` renames the template into your own project.
+ - `docker compose -f compose.local.yml up --build` runs the application with MySQL on your machine, without any setup.
+ - A dev container definition for VS Code and GitHub Codespaces.
+
 ### Upgrade notes
  - The seeded demo accounts (password `password`) are disabled at startup outside the `test` and `dev` profiles, including in existing databases. A demo account whose password was changed is not touched. If you relied on one of them, set `ADMIN_PASSWORD` to create an administrator.
  - `docker compose up` now requires `ADMIN_PASSWORD`.

@@ -29,6 +29,14 @@ docker build -t spring-boot-application-template .
 
 As an alternative without a Dockerfile, Spring Boot can build an OCI image with Cloud Native Buildpacks: `./mvnw spring-boot:build-image`.
 
+## Trying the application locally
+
+```shell
+docker compose -f compose.local.yml up --build
+```
+
+[compose.local.yml](../compose.local.yml) starts MySQL and the application in the `dev` profile, with nothing to set up first. The demo accounts work and the database passwords are public, so it listens on `127.0.0.1` only. **Do not use it on a server.** Set `APP_PORT` if port 8080 is taken. `docker compose -f compose.local.yml down -v` removes it, data included.
+
 ## Running the application with Docker Compose
 
 [docker-compose.yml](../docker-compose.yml) starts **MySQL 8.4** and the application in the **`production`** profile. The application waits until the database passes its health check.

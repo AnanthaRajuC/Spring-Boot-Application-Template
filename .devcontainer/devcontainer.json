@@ -1,0 +1,18 @@
+// A ready made development environment for VS Code Dev Containers and GitHub Codespaces.
+// Start the application inside it with: ./mvnw spring-boot:run
+{
+	"name": "Spring Boot Application Template",
+	"image": "mcr.microsoft.com/devcontainers/java:21",
+	"forwardPorts": [8080],
+	"portsAttributes": {
+		"8080": { "label": "Application" }
+	},
+	// The forwarded address differs from the one the application sees, so trust the proxy headers.
+	"containerEnv": { "FORWARD_HEADERS_STRATEGY": "framework" },
+	"postCreateCommand": "./mvnw -B -q dependency:go-offline",
+	"customizations": {
+		"vscode": {
+			"extensions": ["vscjava.vscode-java-pack", "vmware.vscode-boot-dev-pack"]
+		}
+	}
+}
