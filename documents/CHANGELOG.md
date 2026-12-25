@@ -9,7 +9,15 @@ CHANGELOG
 ================================================================================
 This project is using [Semantic Versioning 2.0.0](http://semver.org/)
 
-## Unreleased
+## 1.0.0 - 2026-12-25
+
+The first release. A secure starter that can be renamed and run in minutes, on Spring Boot 4.1 and Java 21.
+
+### Housekeeping
+ - Shorter README, rewritten contributing guide.
+ - The status page is gone, as are compiled classes, IDE files and unused images.
+ - Fixed five broken icons in the navigation bar.
+ - Issues are no longer closed automatically for being quiet.
 
 ### Getting started
  - `java scripts/Rename.java --package ... --name ...` renames the template into your own project.

@@ -83,12 +83,6 @@ public class SpringBootApplicationTemplateController
 		return "pages/docker";
     }
 	
-	@GetMapping(value=ResourcePaths.SBAT.V1.STATUS)
-    public String status() 
-	{
-		return "pages/status";
-    }
-	
 	@GetMapping(value=ResourcePaths.SBAT.V1.SECURITY)
     public String security() 
 	{

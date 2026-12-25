@@ -36,7 +36,7 @@ public class Rename
 	private static final List<String> EXTENSIONS = List.of(".java", ".properties", ".xml", ".yml", ".yaml", ".html", ".json");
 
 	private static final List<String> ROOT_FILES =
-			List.of("pom.xml", "Dockerfile", "docker-compose.yml", "compose.local.yml", ".env.example", ".project");
+			List.of("pom.xml", "Dockerfile", "docker-compose.yml", "compose.local.yml", ".env.example");
 
 	public static void main(String[] args) throws IOException
 	{
