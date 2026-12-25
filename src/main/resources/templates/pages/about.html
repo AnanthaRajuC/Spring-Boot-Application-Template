@@ -38,21 +38,21 @@
       <li>Sign-up with e-mail verification, login throttling per client IP</li>
       <li>Role and permission based access control, RBAC user management API</li>
       <li>API rate limiting with Bucket4j, HATEOAS links, RFC 9457 problem details for errors</li>
-      <li>Flyway migrations for H2 and MySQL, JPA auditing, caching</li>
+      <li>Flyway migrations for H2, MySQL and PostgreSQL, JPA auditing, caching</li>
       <li>OpenAPI 3 / Swagger UI, Actuator with Prometheus metrics</li>
-      <li>Docker image and Docker Compose with MySQL, GitHub Actions CI, integration tests, JaCoCo coverage</li>
+      <li>Docker image and Docker Compose with MySQL or PostgreSQL, GitHub Actions CI, integration tests, JaCoCo coverage</li>
     </ul>
 
     <h3 id="getting-started">Getting Started</h3>
     <p>Requirements: <strong>Java 21</strong>. Maven is provided through the wrapper.</p>
     <pre><code>./mvnw spring-boot:run        # http://localhost:8080 , in-memory H2 database (default "test" profile)
 ./mvnw verify                 # tests + coverage report in target/site/jacoco/index.html</code></pre>
-    <p>The <code>dev</code>, <code>qa</code>, <code>staging</code> and <code>production</code> profiles use MySQL. Everything environment specific is read from environment variables or a git-ignored <code>.env</code> file (see <code>.env.example</code>):</p>
+    <p>The <code>dev</code>, <code>qa</code>, <code>staging</code> and <code>production</code> profiles use MySQL. Add <code>postgres</code> as the last profile to use PostgreSQL, for example <code>production,postgres</code>. Everything environment specific is read from environment variables or a git-ignored <code>.env</code> file (see <code>.env.example</code>):</p>
     <table class="table table-sm table-bordered">
       <thead><tr><th>Variable</th><th>Purpose</th></tr></thead>
       <tbody>
-        <tr><td><code>SPRING_PROFILES_ACTIVE</code></td><td><code>test</code> (default, H2), <code>dev</code>, <code>qa</code>, <code>staging</code>, <code>production</code></td></tr>
-        <tr><td><code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_DATABASE</code>, <code>DB_USERNAME</code>, <code>DB_PASSWORD</code></td><td>MySQL connection</td></tr>
+        <tr><td><code>SPRING_PROFILES_ACTIVE</code></td><td><code>test</code> (default, H2), <code>dev</code>, <code>qa</code>, <code>staging</code>, <code>production</code>, plus <code>postgres</code> for PostgreSQL</td></tr>
+        <tr><td><code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_DATABASE</code>, <code>DB_USERNAME</code>, <code>DB_PASSWORD</code></td><td>Database connection</td></tr>
         <tr><td><code>JWT_KEY_STORE</code>, <code>JWT_KEY_STORE_PASSWORD</code>, <code>JWT_KEY_ALIAS</code></td><td>RSA key used to sign access tokens. Required in production: without it a temporary key is generated at startup and tokens stop working on restart</td></tr>
         <tr><td><code>REMEMBER_ME_KEY</code></td><td>Secret for remember-me cookies, random per start when unset</td></tr>
         <tr><td><code>MAIL_HOST</code>, <code>MAIL_PORT</code>, <code>MAIL_USERNAME</code>, <code>MAIL_PASSWORD</code></td><td>SMTP server for sign-up verification e-mails</td></tr>

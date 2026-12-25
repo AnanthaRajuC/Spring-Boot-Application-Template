@@ -30,7 +30,7 @@
     <pre><code>docker build -t spring-boot-application-template .</code></pre>
 
     <h3 id="docker-compose">Docker Compose</h3>
-    <p><code>docker-compose.yml</code> starts MySQL 8.4 and the application in the <code>production</code> profile. Create the JWT key store at <code>secrets/jwt.p12</code> first (see the <a th:href="@{/sbat/security}">Security page</a>), then:</p>
+    <p><code>docker-compose.yml</code> starts MySQL 8.4 and the application in the <code>production</code> profile, <code>docker-compose.postgres.yml</code> does the same with PostgreSQL 17. Create the JWT key store at <code>secrets/jwt.p12</code> first (see the <a th:href="@{/sbat/security}">Security page</a>), then:</p>
     <pre><code>export DB_PASSWORD=... DB_ROOT_PASSWORD=... JWT_KEY_STORE_PASSWORD=... REMEMBER_ME_KEY=$(openssl rand -base64 32)
 docker compose up --build</code></pre>
     <table class="table table-sm table-bordered">

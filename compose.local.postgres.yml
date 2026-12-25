@@ -1,0 +1,44 @@
+# Try the application on your own machine, with PostgreSQL and nothing to set up first:
+#
+#   docker compose -f compose.local.postgres.yml up --build
+#
+# NOT FOR SERVERS. It runs the dev profile, where the demo accounts (password "password") work, and its database
+# passwords are public. The application is therefore only reachable from this machine. To deploy, use
+# docker-compose.postgres.yml, which requires your own secrets.
+
+name: spring-boot-application-template-local-postgres
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: sbat
+      POSTGRES_USER: sbat
+      POSTGRES_PASSWORD: local-only
+    volumes:
+      - local-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "sbat", "-d", "sbat"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    image: spring-boot-application-template:local
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    environment:
+      # postgres goes last, so that it replaces the MySQL settings of the profile before it.
+      SPRING_PROFILES_ACTIVE: dev,postgres
+      DB_HOST: db
+      DB_DATABASE: sbat
+      DB_USERNAME: sbat
+      DB_PASSWORD: local-only
+      BASE_URL: http://localhost:${APP_PORT:-8080}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  local-data:

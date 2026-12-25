@@ -50,7 +50,7 @@ public class RBACuserServiceImpl implements RBACuserService
 			throw new OtherExceptions("A password is required");
 		}
 
-		if (userRepository.existsByUsernameOrEmail(user.getUsername(), user.getEmail()))
+		if (userRepository.existsByUsernameIgnoreCaseOrEmailIgnoreCase(user.getUsername(), user.getEmail()))
 		{
 			throw new OtherExceptions("Username or email is already registered.");
 		}

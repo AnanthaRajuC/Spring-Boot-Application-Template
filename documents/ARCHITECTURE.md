@@ -89,10 +89,11 @@ Configuration is read from `application.properties` and the active profile's fil
 │   │   │           └── domain.frontend                  Form backing objects
 │   │   └── resources
 │   │       ├── application.properties               Shared configuration
-│   │       ├── application-<profile>.properties     test (H2), dev, qa, staging, production
+│   │       ├── application-<profile>.properties     test (H2), dev, qa, staging, production, postgres
 │   │       ├── data
 │   │       │   ├── h2db/migrations                  Flyway scripts for H2 (test profile)
-│   │       │   └── mysql/migrations                 Flyway scripts for MySQL (other profiles)
+│   │       │   ├── mysql/migrations                 Flyway scripts for MySQL (other profiles)
+│   │       │   └── postgresql/migrations            Flyway scripts for PostgreSQL (postgres profile)
 │   │       ├── i18n                                 messages.properties, messages_es.properties
 │   │       ├── static                               css, js, images, favicon.ico
 │   │       ├── templates
@@ -104,10 +105,12 @@ Configuration is read from `application.properties` and the active profile's fil
 │   │       └── banner.txt
 │   └── test
 │       └── java/io/github/anantharajuc/sbat
-│           └── TestSBtemplateApplication.java   Integration tests
+│           ├── TestSBtemplateApplication.java   Integration tests
+│           └── Postgres*Tests.java              The same tests against PostgreSQL (needs Docker)
 ├── .env.example                             Template for a local, git-ignored .env file
 ├── Dockerfile                               Multi-stage image build
 ├── docker-compose.yml                       MySQL + application
+├── docker-compose.postgres.yml              PostgreSQL + application
 ├── mvnw, mvnw.cmd
 ├── pom.xml
 ├── CODE_OF_CONDUCT.md

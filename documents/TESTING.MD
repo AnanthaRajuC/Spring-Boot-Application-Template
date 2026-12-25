@@ -23,6 +23,8 @@
 *	**Login throttling:** a client IP is blocked after 5 failed logins while other clients are not.
 *	**Account lifecycle:** sign-up validation, login only after e-mail verification, expired verification links remove only the unverified account.
 
+When Docker is available, the `Postgres*Tests` classes run these tests again against a real PostgreSQL, started by [Testcontainers](https://testcontainers.com/). Without Docker they are skipped.
+
 Outgoing e-mail is replaced by a mock (`@MockitoBean JavaMailSender`), so no SMTP server is needed.
 
 The same `./mvnw verify` runs in GitHub Actions on every push to `master` and every pull request (`.github/workflows/build.yml`), together with a Docker image build.

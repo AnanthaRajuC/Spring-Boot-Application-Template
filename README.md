@@ -15,7 +15,7 @@
 * **Roles and permissions** read from the database, with a user management API
 * **A sample feature to copy:** request and response types, pagination, caching, record ownership, HATEOAS links and tests, all in [one package](src/main/java/io/github/anantharajuc/sbat/example/person/) you can delete
 * **API conventions:** OpenAPI 3 and Swagger UI, RFC 9457 error responses, rate limiting per API key
-* **Data:** Spring Data JPA with Flyway migrations, H2 for development and MySQL for everything else
+* **Data:** Spring Data JPA with Flyway migrations, MySQL or PostgreSQL, and in-memory H2 for development
 * **Operations:** non-root Docker image, Compose files, Actuator with Prometheus metrics, GitHub Actions
 * **Web UI:** Thymeleaf with Bootstrap 5, dark mode, English and Spanish
 
@@ -45,6 +45,8 @@ With only **Docker**, against a real MySQL:
 ```bash
 docker compose -f compose.local.yml up --build   # http://localhost:8080 , reachable from this machine only
 ```
+
+Prefer PostgreSQL? Use `compose.local.postgres.yml` instead.
 
 With **neither**, open the repository in a [dev container](.devcontainer/devcontainer.json) (VS Code Dev Containers or GitHub Codespaces) and run `./mvnw spring-boot:run` there.
 
@@ -77,13 +79,14 @@ curl -s -X POST localhost:8080/api/v1/auth/refresh/token -H 'Content-Type: appli
 ## Configuration
 
 Common settings live in `src/main/resources/application.properties`; the `dev`, `qa`, `staging` and `production`
-profiles use MySQL and only override what differs. Everything environment specific is read from environment
+profiles use MySQL and only override what differs. For PostgreSQL, add the `postgres` profile after one of them,
+for example `production,postgres`. The order matters: `postgres` goes last. Everything environment specific is read from environment
 variables, or from a git-ignored `.env` file (see [`.env.example`](.env.example)).
 
 | Variable | Purpose |
 |----------|---------|
-| `SPRING_PROFILES_ACTIVE` | `test` (default, H2), `dev`, `qa`, `staging`, `production` |
-| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | MySQL connection |
+| `SPRING_PROFILES_ACTIVE` | `test` (default, H2), `dev`, `qa`, `staging`, `production`. Add `postgres` last to use PostgreSQL |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Database connection. `DB_PORT` defaults to 3306, or 5432 with `postgres` |
 | `JWT_KEY_STORE`, `JWT_KEY_STORE_PASSWORD`, `JWT_KEY_ALIAS` | RSA key used to sign access tokens. **Required in production**: without it a throw-away key is generated at startup and tokens stop working on restart |
 | `REMEMBER_ME_KEY` | Secret for remember-me cookies, random per start when unset |
 | `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `ADMIN_EMAIL` | Administrator created at startup if it does not exist yet. Password of at least 12 characters; username defaults to `admin` |
@@ -110,6 +113,8 @@ export DB_PASSWORD=... DB_ROOT_PASSWORD=... JWT_KEY_STORE_PASSWORD=... REMEMBER_
 export ADMIN_PASSWORD=...   # at least 12 characters, log in as "admin"
 docker compose up --build     # MySQL 8.4 + the application in the production profile
 ```
+
+For PostgreSQL 17, run `docker compose -f docker-compose.postgres.yml up --build`. It needs the same secrets except `DB_ROOT_PASSWORD`.
 
 ## Documentation
 

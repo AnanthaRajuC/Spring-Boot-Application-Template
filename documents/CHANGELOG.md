@@ -9,6 +9,21 @@ CHANGELOG
 ================================================================================
 This project is using [Semantic Versioning 2.0.0](http://semver.org/)
 
+## Unreleased
+
+### PostgreSQL support
+ - PostgreSQL works alongside MySQL: add the `postgres` profile after `dev`, `qa`, `staging` or `production`, for example `production,postgres`.
+ - `compose.local.postgres.yml` to try it, `docker-compose.postgres.yml` to deploy it.
+ - Flyway migrations for PostgreSQL. A new migration now has to be written for H2, MySQL and PostgreSQL.
+ - Integration tests against a real PostgreSQL with Testcontainers, skipped when Docker is not available.
+ - PostgreSQL compares text case-sensitively: users sign in with their username written as registered.
+
+### Upgrade notes
+ - Nothing to do for MySQL, its migrations are unchanged.
+ - Sign-up and user creation refuse a username or e-mail address that differs from an existing one only in capitalisation, on every database. MySQL already did.
+ - `UserRepository.existsByUsernameOrEmail` is now `existsByUsernameIgnoreCaseOrEmailIgnoreCase`.
+ - The `User` table name is quoted in the entity, because `user` is a reserved word in PostgreSQL.
+
 ## 1.0.0 - 2026-12-25
 
 The first release. A secure starter that can be renamed and run in minutes, on Spring Boot 4.1 and Java 21.

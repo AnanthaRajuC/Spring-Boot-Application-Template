@@ -4,7 +4,7 @@ The application is a single executable jar (or container image) configured entir
 
 ### Before going live
 
-*	Use the **`production`** profile (`SPRING_PROFILES_ACTIVE=production`) with a MySQL database. API documentation (Swagger UI and `/v3/api-docs`) is switched off in this profile.
+*	Use the **`production`** profile (`SPRING_PROFILES_ACTIVE=production`) with a MySQL database, or `production,postgres` with a PostgreSQL database. API documentation (Swagger UI and `/v3/api-docs`) is switched off in this profile.
 *	Set **`JWT_KEY_STORE`**, **`JWT_KEY_STORE_PASSWORD`** and **`JWT_KEY_ALIAS`**. Without a key store a temporary key is generated at every start and issued tokens stop working on restart. See [JWT signing key](GETTING_STARTED.MD#jwt-signing-key).
 *	Set **`REMEMBER_ME_KEY`** to a long random value, for example `openssl rand -base64 32`.
 *	Serve the application over **HTTPS**, usually through a reverse proxy or the platform's load balancer. Set `FORWARD_HEADERS_STRATEGY=native` (or `framework`) so the application sees the client IP and the `https` scheme.

@@ -30,4 +30,7 @@ jobs:
       - name: Check the Compose files of the renamed project
         run: |
           docker compose -f compose.local.yml config --quiet
-          DB_PASSWORD=x DB_ROOT_PASSWORD=x JWT_KEY_STORE_PASSWORD=x REMEMBER_ME_KEY=x ADMIN_PASSWORD=x docker compose config --quiet
+          docker compose -f compose.local.postgres.yml config --quiet
+          export DB_PASSWORD=x DB_ROOT_PASSWORD=x JWT_KEY_STORE_PASSWORD=x REMEMBER_ME_KEY=x ADMIN_PASSWORD=x
+          docker compose config --quiet
+          docker compose -f docker-compose.postgres.yml config --quiet

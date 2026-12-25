@@ -36,7 +36,8 @@ import lombok.experimental.FieldDefaults;
  *
  */
 @Entity
-@Table(name = "user")
+// Quoted, because "user" is a reserved word in some databases.
+@Table(name = "`user`")
 @EntityListeners(AuditingEntityListener.class)
 @Getter
 @Setter

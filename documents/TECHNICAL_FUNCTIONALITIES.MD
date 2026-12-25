@@ -12,7 +12,7 @@
       <li>[x] <a href="https://docs.spring.io/spring-data/jpa/reference/auditing.html">JPA Auditing via AuditorAware Interface</a></li>
       <li>[x] <a href="https://docs.spring.io/spring-boot/reference/features/profiles.html">Spring Profiles</a> (dev, production, qa, staging, test) with configuration from environment variables</li>
       <li>[x] Database migrations with <a href="https://flywaydb.org/">Flyway</a></li>
-      <li>[x] <a href="https://www.docker.com/">Docker</a> (multi-stage image, Docker Compose with MySQL)</li>
+      <li>[x] <a href="https://www.docker.com/">Docker</a> (multi-stage image, Docker Compose with MySQL or PostgreSQL)</li>
       <li>[x] <a href="https://docs.spring.io/spring-boot/reference/io/caching.html">Caching</a></li>
       <li>[x] <a href="https://en.wikipedia.org/wiki/HATEOAS">HATEOAS (Hypermedia as the Engine of Application State)</a></li>
       <li>[x] Error responses as <a href="https://www.rfc-editor.org/rfc/rfc9457">RFC 9457</a> problem details</li>
