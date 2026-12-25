@@ -10,6 +10,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -365,6 +366,13 @@ class TestSBtemplateApplication
 		mockMvc.perform(post("/api/v1/auth/refresh/token").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"token\":\"" + JsonPath.read(session, "$.refreshToken") + "\"}"))
 			.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void otherOriginsMayNotCallTheApiByDefault() throws Exception
+	{
+		mockMvc.perform(options("/api/v1/persons").header("Origin", "https://app.example.com").header("Access-Control-Request-Method", "GET"))
+			.andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
 	}
 
 	@Test

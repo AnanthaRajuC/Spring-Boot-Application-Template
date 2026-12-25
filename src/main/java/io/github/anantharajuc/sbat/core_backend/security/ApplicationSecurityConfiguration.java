@@ -3,6 +3,7 @@ package io.github.anantharajuc.sbat.core_backend.security;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.Base64;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -24,6 +25,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.util.StringUtils;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import io.github.anantharajuc.sbat.core_backend.security.user.UserPrincipalService;
 import lombok.extern.log4j.Log4j2;
@@ -77,8 +81,15 @@ public class ApplicationSecurityConfiguration
 
 	@Bean
 	@Order(1)
-	public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http, JwtUserAuthenticationConverter jwtUserAuthenticationConverter)
+	public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http, JwtUserAuthenticationConverter jwtUserAuthenticationConverter,
+													  @Value("${sbat.cors.allowed-origins:}") List<String> allowedOrigins)
 	{
+		// Without any configured origin, browsers only let pages served by this application call the API.
+		if (!allowedOrigins.isEmpty())
+		{
+			http.cors(cors -> cors.configurationSource(corsConfigurationSource(allowedOrigins)));
+		}
+
 		http
 			.securityMatcher("/api/**", "/rbac/**", "/actuator/**")
 			.authorizeHttpRequests(authorize -> authorize
@@ -95,6 +106,21 @@ public class ApplicationSecurityConfiguration
 			.oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtUserAuthenticationConverter)));
 
 		return http.build();
+	}
+
+	/** Lets pages of the given origins call the API with a bearer token. Cookies are not allowed across origins. */
+	private static CorsConfigurationSource corsConfigurationSource(List<String> allowedOrigins)
+	{
+		CorsConfiguration configuration = new CorsConfiguration();
+		configuration.setAllowedOrigins(allowedOrigins);
+		configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
+		configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-api-key", "X-Request-Id"));
+		configuration.setExposedHeaders(List.of("Location", "X-Request-Id", "X-Rate-Limit-Remaining", "X-Rate-Limit-Retry-After-Seconds"));
+
+		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+		source.registerCorsConfiguration("/**", configuration);
+
+		return source;
 	}
 
 	@Bean
