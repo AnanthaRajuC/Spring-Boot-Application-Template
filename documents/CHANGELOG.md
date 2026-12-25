@@ -19,7 +19,7 @@ This project is using [Semantic Versioning 2.0.0](http://semver.org/)
 
 ### Fixed
  - `SPRING_PROFILES_ACTIVE` in `.env` was ignored.
- - The home page had placeholder cards with dead links.
+ - The home page had placeholder cards with dead links and an advert for a third-party template.
  - The login page had a dead link labelled "Password".
  - Accented characters in the Spanish texts were unreadable.
 

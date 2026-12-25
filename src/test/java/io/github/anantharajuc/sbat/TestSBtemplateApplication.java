@@ -77,7 +77,8 @@ class TestSBtemplateApplication
 			.andExpect(content().string(containsString("href=\"/sbat/listPersons\"")))
 			.andExpect(content().string(containsString("href=\"/swagger-ui.html\"")))
 			.andExpect(content().string(containsString("ADD_A_FEATURE.md")))
-			.andExpect(content().string(not(containsString("Lorem ipsum"))));
+			.andExpect(content().string(not(containsString("Lorem ipsum"))))
+			.andExpect(content().string(not(containsString("CoderPro"))));
 	}
 
 	@Test
