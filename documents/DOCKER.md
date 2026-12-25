@@ -35,7 +35,7 @@ As an alternative without a Dockerfile, Spring Boot can build an OCI image with 
 docker compose -f compose.local.yml up --build
 ```
 
-[compose.local.yml](../compose.local.yml) starts MySQL and the application in the `dev` profile, with nothing to set up first. The demo accounts work and the database passwords are public, so it listens on `127.0.0.1` only. **Do not use it on a server.** Set `APP_PORT` if port 8080 is taken. `docker compose -f compose.local.yml down -v` removes it, data included.
+[compose.local.yml](../compose.local.yml) starts MySQL and the application in the `dev` profile, with nothing to set up first. The demo accounts work and the database passwords are public, so it listens on `127.0.0.1` only. Sign-up e-mails are not delivered: [Mailpit](https://mailpit.axllent.org/) catches them, read them at **http://localhost:8025** (`MAIL_UI_PORT` changes the port). **Do not use it on a server.** Set `APP_PORT` if port 8080 is taken. `docker compose -f compose.local.yml down -v` removes it, data included.
 
 [compose.local.postgres.yml](../compose.local.postgres.yml) is the same with **PostgreSQL**:
 

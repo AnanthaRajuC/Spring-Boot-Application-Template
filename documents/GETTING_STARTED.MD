@@ -54,7 +54,7 @@ MAIL_USERNAME=
 MAIL_PASSWORD=
 ```
 
-Without an SMTP server the application still starts; sending the verification e-mail fails and is logged.
+Without an SMTP server the application still starts; sending the verification e-mail fails and is logged. The [local Compose setups](DOCKER.md#trying-the-application-locally) include a mail catcher, so sign-up works there without any configuration.
 
 ### MySQL for the dev, qa, staging and production profiles
 

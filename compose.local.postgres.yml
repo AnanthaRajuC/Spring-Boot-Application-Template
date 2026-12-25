@@ -36,9 +36,19 @@ services:
       DB_USERNAME: sbat
       DB_PASSWORD: local-only
       BASE_URL: http://localhost:${APP_PORT:-8080}
+      MAIL_HOST: mail
+      MAIL_PORT: 1025
     depends_on:
       db:
         condition: service_healthy
+      mail:
+        condition: service_started
+
+  # Catches the sign-up e-mails instead of delivering them: read them at http://localhost:8025
+  mail:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:${MAIL_UI_PORT:-8025}:8025"
 
 volumes:
   local-data:

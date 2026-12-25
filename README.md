@@ -46,7 +46,7 @@ With only **Docker**, against a real MySQL:
 docker compose -f compose.local.yml up --build   # http://localhost:8080 , reachable from this machine only
 ```
 
-Prefer PostgreSQL? Use `compose.local.postgres.yml` instead.
+Sign-up e-mails land in a local inbox at http://localhost:8025. Prefer PostgreSQL? Use `compose.local.postgres.yml` instead.
 
 With **neither**, open the repository in a [dev container](.devcontainer/devcontainer.json) (VS Code Dev Containers or GitHub Codespaces) and run `./mvnw spring-boot:run` there.
 
