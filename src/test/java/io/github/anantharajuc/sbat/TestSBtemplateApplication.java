@@ -80,6 +80,14 @@ class TestSBtemplateApplication
 	}
 
 	@Test
+	void spanishTextsKeepTheirAccents() throws Exception
+	{
+		mockMvc.perform(get("/sbat/index").param("lang", "es"))
+			.andExpect(content().string(containsString("sesión")))
+			.andExpect(content().string(not(containsString("\uFFFD"))));
+	}
+
+	@Test
 	void loginPageSuggestsADemoAccountInTheLocalProfile() throws Exception
 	{
 		mockMvc.perform(get("/sbat/login")).andExpect(content().string(containsString("value=\"Admin1\"")));
