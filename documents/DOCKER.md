@@ -37,6 +37,12 @@ docker compose -f compose.local.yml up --build
 
 [compose.local.yml](../compose.local.yml) starts MySQL and the application in the `dev` profile, with nothing to set up first. The demo accounts work and the database passwords are public, so it listens on `127.0.0.1` only. **Do not use it on a server.** Set `APP_PORT` if port 8080 is taken. `docker compose -f compose.local.yml down -v` removes it, data included.
 
+[compose.local.postgres.yml](../compose.local.postgres.yml) is the same with **PostgreSQL**:
+
+```shell
+docker compose -f compose.local.postgres.yml up --build
+```
+
 ## Running the application with Docker Compose
 
 [docker-compose.yml](../docker-compose.yml) starts **MySQL 8.4** and the application in the **`production`** profile. The application waits until the database passes its health check.
@@ -62,6 +68,16 @@ docker compose -f compose.local.yml up --build
 	```
 
 The application is available at **http://localhost:8080/sbat/index**.
+
+### With PostgreSQL
+
+[docker-compose.postgres.yml](../docker-compose.postgres.yml) starts **PostgreSQL 17** and the application in the `production,postgres` profiles. It needs the same key store and secrets, except `DB_ROOT_PASSWORD`:
+
+```shell
+docker compose -f docker-compose.postgres.yml up --build
+```
+
+Add `-f docker-compose.postgres.yml` to the commands below as well. The two setups have separate databases, and both use port 8080, so run one at a time. No data is copied from one to the other.
 
 Session cookies are marked `Secure` in production. Compose sets `SESSION_COOKIE_SECURE=false` because it serves plain HTTP on localhost; set it to `true` when the application runs behind TLS.
 

@@ -20,7 +20,7 @@
 |Core Framework            |Spring Boot 4.1 (Spring Framework 7)                  |
 |Security Framework        |Spring Security 7, OAuth2 resource server (JWT, RS256)|
 |Persistent Layer Framework|Spring Data JPA, Hibernate 7                          |
-|Database                  |MySQL 8, H2 (in-memory, for local development)        |
+|Database                  |MySQL 8 or PostgreSQL, H2 (in-memory, for development)|
 |Views                     |Thymeleaf, Bootstrap 5                                |
 
 ### Data
@@ -29,6 +29,7 @@
 |--------------------------------------------------------------------------|-----------------------------------------------------------------|
 |<a href="https://flywaydb.org/">Flyway</a>                                |Version control for database                                     |
 |<a href="https://www.mysql.com/">MySQL</a>                                |Open-Source Relational Database Management System                |
+|<a href="https://www.postgresql.org/">PostgreSQL</a>                      |Open-Source Relational Database Management System                |
 |<a href="https://www.h2database.com/html/main.html">H2 Database Engine</a>|Java SQL database. Embedded and server modes; in-memory databases|
 
 ### Client - Frontend/UI
@@ -74,7 +75,7 @@
 |--------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
 |<a href="https://git-scm.com/">git</a>                                    |Free and Open-Source distributed version control system                                                                    |
 |<a href="https://prometheus.io/">Prometheus</a>                           |Monitoring system and time series database                                                                                 |
-|<a href="https://www.docker.com/">Docker</a>                              |Multi-stage image build and Docker Compose setup with MySQL.                                                               |
+|<a href="https://www.docker.com/">Docker</a>                              |Multi-stage image build and Docker Compose setup with MySQL or PostgreSQL.                                                               |
 
 ### External Tools & Services
 

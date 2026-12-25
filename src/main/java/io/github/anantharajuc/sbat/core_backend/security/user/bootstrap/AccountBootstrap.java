@@ -95,7 +95,7 @@ public class AccountBootstrap implements SmartInitializingSingleton
 			throw new IllegalStateException("sbat.security.admin.password (ADMIN_PASSWORD) needs at least " + MIN_ADMIN_PASSWORD_LENGTH + " characters");
 		}
 
-		if (userRepository.existsByUsernameOrEmail(admin.username(), admin.email()))
+		if (userRepository.existsByUsernameIgnoreCaseOrEmailIgnoreCase(admin.username(), admin.email()))
 		{
 			throw new IllegalStateException("Cannot create the administrator '" + admin.username() + "': the e-mail address in "
 					+ "sbat.security.admin.email (ADMIN_EMAIL) belongs to another account");

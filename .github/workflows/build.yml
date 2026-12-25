@@ -23,6 +23,10 @@ jobs:
       - name: Build and test
         run: ./mvnw -B verify
 
+      # The PostgreSQL tests skip themselves without Docker, which must not go unnoticed here.
+      - name: Check that no test was skipped
+        run: "! grep -l 'skipped=\"[1-9]' target/surefire-reports/*.xml"
+
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v5

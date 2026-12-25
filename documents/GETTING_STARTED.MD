@@ -8,6 +8,7 @@ These instructions will get you a copy of the project up and running on your loc
 		<li><a href="#configuration">Configuration</a></li>
 		<li><a href="#smtp-for-account-verification-e-mails">SMTP for account verification e-mails</a></li>
 		<li><a href="#mysql-for-the-dev-qa-staging-and-production-profiles">MySQL for the dev, qa, staging and production profiles</a></li>
+		<li><a href="#postgresql-instead-of-mysql">PostgreSQL instead of MySQL</a></li>
 		<li><a href="#jwt-signing-key">JWT signing key</a></li>
 	</ul>
 </details>
@@ -16,7 +17,7 @@ These instructions will get you a copy of the project up and running on your loc
 
 *	**Java 21** (for example [Eclipse Temurin](https://adoptium.net/)). Maven does not need to be installed, the project ships the Maven wrapper (`./mvnw`, `mvnw.cmd` on Windows).
 *	Nothing else is needed for the default **`test`** profile: it uses an in-memory **H2** database that Flyway creates and seeds on startup. See [Installation](INSTALLATION.MD).
-*	Optional: **MySQL 8** for the other profiles, an **SMTP** server for sign-up e-mails, **Docker** to run the containerised setup.
+*	Optional: **MySQL 8** or **PostgreSQL** for the other profiles, an **SMTP** server for sign-up e-mails, **Docker** to run the containerised setup.
 
 ### Configuration
 
@@ -30,8 +31,8 @@ cp .env.example .env
 
 | Variable | Purpose |
 |----------|---------|
-| `SPRING_PROFILES_ACTIVE` | `test` (default, H2), `dev`, `qa`, `staging`, `production` |
-| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | MySQL connection |
+| `SPRING_PROFILES_ACTIVE` | `test` (default, H2), `dev`, `qa`, `staging`, `production`. Add `postgres` last to use [PostgreSQL](#postgresql-instead-of-mysql). Set it as an environment variable, it is not read from `.env` |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Database connection. `DB_PORT` defaults to 3306, or 5432 with `postgres` |
 | `JWT_KEY_STORE`, `JWT_KEY_STORE_PASSWORD`, `JWT_KEY_ALIAS` | RSA key used to sign access tokens, see [JWT signing key](#jwt-signing-key) |
 | `REMEMBER_ME_KEY` | Secret for remember-me cookies, random per start when unset |
 | `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `ADMIN_EMAIL` | Administrator created at startup if the username is not taken. Password of at least 12 characters; defaults `admin` and `admin@localhost` |
@@ -76,6 +77,31 @@ DB_PASSWORD=choose-a-password
 ```
 
 When `DB_DATABASE` and `DB_USERNAME` are not set, each profile has its own default (`sbat_dev`, `sbat_qa`, `sbat_staging`; `sbat` for production). Flyway creates the tables and seed data from `src/main/resources/data/mysql/migrations` on first start.
+
+### PostgreSQL instead of MySQL
+
+Create a database and its owner, for example with `psql`:
+
+```sql
+CREATE USER sbat WITH PASSWORD 'choose-a-password';
+CREATE DATABASE sbat OWNER sbat;
+```
+
+Add the `postgres` profile **after** the profile you would use with MySQL, for example with `export SPRING_PROFILES_ACTIVE=dev,postgres`. Then set the connection:
+
+```properties
+DB_HOST=localhost
+DB_PORT=5432
+DB_DATABASE=sbat
+DB_USERNAME=sbat
+DB_PASSWORD=choose-a-password
+```
+
+Flyway creates the tables and seed data from `src/main/resources/data/postgresql/migrations` on first start. The defaults for `DB_DATABASE` and `DB_USERNAME` are the same as with MySQL.
+
+One difference to know about: PostgreSQL compares text case-sensitively, so users have to sign in with their username written exactly as registered. Two accounts whose usernames differ only in capitalisation are still refused.
+
+The tests named `Postgres*` start a real PostgreSQL with [Testcontainers](https://testcontainers.com/). They are skipped when Docker is not available.
 
 ### JWT signing key
 

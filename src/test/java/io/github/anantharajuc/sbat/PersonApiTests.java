@@ -199,7 +199,7 @@ class PersonApiTests
 
 	// ---------------------------------------------------------------------------------------------------- Helpers
 
-	private Client loginAs(String username) throws Exception
+	Client loginAs(String username) throws Exception
 	{
 		String response = mockMvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"username\":\"" + username + "\",\"password\":\"password\"}"))
@@ -210,7 +210,7 @@ class PersonApiTests
 	}
 
 	/** A logged in user with its own rate limit bucket. */
-	private class Client
+	class Client
 	{
 		private final String token;
 		private final String apiKey;
@@ -260,9 +260,9 @@ class PersonApiTests
 	}
 
 	/** Values that do not collide with other records. */
-	private static class Sample
+	static class Sample
 	{
-		private final String username = "p-" + UUID.randomUUID().toString().substring(0, 8);
+		final String username = "p-" + UUID.randomUUID().toString().substring(0, 8);
 		private final long phone = ThreadLocalRandom.current().nextLong(1_000_000_000L, 9_000_000_000L);
 
 		String json()

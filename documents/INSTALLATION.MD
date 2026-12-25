@@ -1,7 +1,7 @@
 ## Installation
 
 *	The default profile is **`test`**. On startup **Flyway** creates the tables, the system data and the sample data in an in-memory **H2** database, so the application runs without any external service.
-*	Other profiles, **`dev`**, **`qa`**, **`staging`** and **`production`**, use MySQL. Select one with the `SPRING_PROFILES_ACTIVE` environment variable or `--spring.profiles.active=<profile>`. See [Getting Started](GETTING_STARTED.MD) for their configuration.
+*	Other profiles, **`dev`**, **`qa`**, **`staging`** and **`production`**, use MySQL, or [PostgreSQL](GETTING_STARTED.MD#postgresql-instead-of-mysql) when `postgres` is added. Select one with the `SPRING_PROFILES_ACTIVE` environment variable or `--spring.profiles.active=<profile>`. See [Getting Started](GETTING_STARTED.MD) for their configuration.
 *	Application UI: **http://localhost:8080/sbat/index** (`http://localhost:8080/` redirects there).
 *	Sample users, all with the password `password`: `Admin1`, `Admin2` (ADMIN), `AdminTrainee1`, `AdminTrainee2` (ADMINTRAINEE), `johndoe`, `janedoe` (PERSON). They work only in the local `test` (default) and `dev` profiles. Everywhere else they are disabled at startup.
 

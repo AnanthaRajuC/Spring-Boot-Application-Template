@@ -295,6 +295,14 @@ class TestSBtemplateApplication
 		mockMvc.perform(post("/api/v1/auth/signup").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"username\":\"johndoe\",\"email\":\"someone@example.com\",\"password\":\"long-enough-password\"}"))
 			.andExpect(status().isBadRequest());
+
+		// Names and addresses that differ only in case are taken too, on every database.
+		for (String taken : new String[] {"\"username\":\"JohnDoe\",\"email\":\"other@example.com\"", "\"username\":\"someone-new\",\"email\":\"JohnDoe@Example.com\""})
+		{
+			mockMvc.perform(post("/api/v1/auth/signup").contentType(MediaType.APPLICATION_JSON)
+					.content("{" + taken + ",\"password\":\"long-enough-password\"}"))
+				.andExpect(status().isBadRequest());
+		}
 	}
 
 	@Test

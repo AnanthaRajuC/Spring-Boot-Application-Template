@@ -83,7 +83,7 @@ public class AuthenticationServiceImpl implements AuthenticationService
 	{
 		log.info("-----> AuthenticationServiceImpl signup");
 
-		if (userRepository.existsByUsernameOrEmail(userSignup.getUsername(), userSignup.getEmail()))
+		if (userRepository.existsByUsernameIgnoreCaseOrEmailIgnoreCase(userSignup.getUsername(), userSignup.getEmail()))
 		{
 			throw new OtherExceptions("Username or email is already registered.");
 		}
