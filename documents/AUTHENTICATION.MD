@@ -24,7 +24,9 @@ There are two separate security setups:
 
 ### Default accounts
 
-The Flyway migrations seed these accounts. Change or remove them before exposing an instance.
+The Flyway migrations seed these accounts. They exist for local development: they can be used only when `sbat.security.demo-users-enabled` is `true`, which the `test` and `dev` profiles set. In every other profile, each of them that still has the password `password` is disabled at startup.
+
+To create a real administrator, set `ADMIN_PASSWORD` (at least 12 characters) and optionally `ADMIN_USERNAME` and `ADMIN_EMAIL`. The account is created at startup if the username is not taken. An existing account is never changed, so changing `ADMIN_PASSWORD` later does not reset the password.
 
 |     Username     | Password |     Role     |
 |------------------|----------|--------------|

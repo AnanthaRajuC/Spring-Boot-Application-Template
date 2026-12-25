@@ -6,6 +6,8 @@ Roles and permissions are read from the database on every request, also for JWT 
 
 ### Seeded users, roles and permissions
 
+They work only in the local `test` (default) and `dev` profiles. Everywhere else they are disabled at startup. See [default accounts](AUTHENTICATION.MD).
+
 |     Username     | Password |     Role       |                      Permissions                                          |
 |------------------|----------|----------------|---------------------------------------------------------------------------|
 |`johndoe`         |`password`|`ROLE_PERSON`   |`PERSON_CREATE`, `PERSON_READ`, `PERSON_UPDATE`, `PERSON_DELETE`           |

@@ -77,7 +77,7 @@ Requirements: **Java 21**. Maven is provided through the wrapper.
 ```
 
 Seeded users (password `password`): `Admin1`, `Admin2` (ROLE_ADMIN), `AdminTrainee1`, `AdminTrainee2` (ROLE_ADMINTRAINEE), `johndoe`, `janedoe` (ROLE_PERSON).
-Change or remove them before exposing an instance.
+They work only in the local `test` (default) and `dev` profiles. Everywhere else they are disabled at startup. To get an administrator there, set `ADMIN_PASSWORD` (see [Configuration](#configuration)).
 
 | What | Where |
 |------|-------|
@@ -114,6 +114,7 @@ variables, or from a git-ignored `.env` file (see [`.env.example`](.env.example)
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | MySQL connection |
 | `JWT_KEY_STORE`, `JWT_KEY_STORE_PASSWORD`, `JWT_KEY_ALIAS` | RSA key used to sign access tokens. **Required in production**: without it a throw-away key is generated at startup and tokens stop working on restart |
 | `REMEMBER_ME_KEY` | Secret for remember-me cookies, random per start when unset |
+| `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `ADMIN_EMAIL` | Administrator created at startup if it does not exist yet. Password of at least 12 characters; username defaults to `admin` |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP server for sign-up verification e-mails |
 | `BASE_URL` | Public URL used in verification links |
 | `FORWARD_HEADERS_STRATEGY` | Set to `native` or `framework` when running behind a reverse proxy |
@@ -132,6 +133,7 @@ keytool -genkeypair -alias sbat -keyalg RSA -keysize 2048 -validity 3650 \
 
 ```bash
 export DB_PASSWORD=... DB_ROOT_PASSWORD=... JWT_KEY_STORE_PASSWORD=... REMEMBER_ME_KEY=$(openssl rand -base64 32)
+export ADMIN_PASSWORD=...   # at least 12 characters, log in as "admin"
 docker compose up --build     # MySQL 8.4 + the application in the production profile
 ```
 

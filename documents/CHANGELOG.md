@@ -11,6 +11,14 @@ This project is using [Semantic Versioning 2.0.0](http://semver.org/)
 
 ## Unreleased
 
+### Upgrade notes
+ - The seeded demo accounts (password `password`) are disabled at startup outside the `test` and `dev` profiles, including in existing databases. A demo account whose password was changed is not touched. If you relied on one of them, set `ADMIN_PASSWORD` to create an administrator.
+ - `docker compose up` now requires `ADMIN_PASSWORD`.
+
+### Fixes
+ - Person lists could return stale data after a create, update or delete.
+ - The login page pre-filled a demo account's credentials in every profile.
+
 Modernization to Spring Boot 4 (#396, #401).
 
 ### Breaking changes

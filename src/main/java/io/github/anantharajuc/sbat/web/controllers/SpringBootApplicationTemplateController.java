@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import io.github.anantharajuc.sbat.core_backend.security.SecurityProperties;
 import io.github.anantharajuc.sbat.core_backend.api.ResourcePaths;
 import io.github.anantharajuc.sbat.core_backend.persistence.repositories.BuiltWithRepository;
 import io.github.anantharajuc.sbat.core_backend.user.service.UserQueryServiceImpl;
@@ -43,6 +44,9 @@ public class SpringBootApplicationTemplateController
 	
 	@Autowired
 	private SiteProperties siteProperties;
+	
+	@Autowired
+	private SecurityProperties securityProperties;
 	
 	@Autowired
 	private BuiltWithRepository builtWithRepository;
@@ -71,8 +75,11 @@ public class SpringBootApplicationTemplateController
     }
 	
 	@GetMapping(value=ResourcePaths.SBAT.V1.LOGIN)
-    public String login() 
+    public String login(Model model) 
 	{
+		// Pre-fills the form with a demo account, only where those accounts can be used.
+		model.addAttribute("demoUsersEnabled", securityProperties.demoUsersEnabled());
+		
 		return "pages/login";
     }
 	
