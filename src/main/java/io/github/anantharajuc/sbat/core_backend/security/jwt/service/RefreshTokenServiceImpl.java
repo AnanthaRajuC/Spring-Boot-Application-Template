@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import io.github.anantharajuc.sbat.core_backend.security.SecurityProperties;
+import io.github.anantharajuc.sbat.core_backend.security.TokenHash;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.model.RefreshToken;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.repository.RefreshTokenRepository;
 import lombok.AllArgsConstructor;
@@ -23,21 +24,23 @@ public class RefreshTokenServiceImpl implements RefreshTokenService
 	private final SecurityProperties securityProperties;
 
 	@Override
-	public RefreshToken generateRefreshToken(String username)
+	public Issued generateRefreshToken(String username)
 	{
 		RefreshToken refreshToken = new RefreshToken();
-		refreshToken.setToken(UUID.randomUUID().toString());
+		String token = UUID.randomUUID().toString();
+		refreshToken.setToken(TokenHash.of(token));
 		refreshToken.setUsername(username);
+		refreshTokenRepository.save(refreshToken);
 
-		return refreshTokenRepository.save(refreshToken);
+		return new Issued(token, username);
 	}
 
 	@Override
 	// Keep the deletion of an expired token when rejecting it.
 	@Transactional(noRollbackFor=BadCredentialsException.class)
-	public RefreshToken rotateRefreshToken(String token, String expectedUsername)
+	public Issued rotateRefreshToken(String token, String expectedUsername)
 	{
-		RefreshToken refreshToken = refreshTokenRepository.findByToken(token).orElseThrow(() -> new BadCredentialsException("Invalid Refresh Token"));
+		RefreshToken refreshToken = find(token);
 
 		if (expectedUsername != null && !expectedUsername.equals(refreshToken.getUsername()))
 		{
@@ -46,7 +49,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService
 			throw new BadCredentialsException("Invalid Refresh Token");
 		}
 
-		refreshTokenRepository.delete(refreshToken);
+		consume(refreshToken);
 
 		if (isExpired(refreshToken))
 		{
@@ -59,14 +62,29 @@ public class RefreshTokenServiceImpl implements RefreshTokenService
 	@Override
 	public void deleteByToken(String token, String username)
 	{
-		RefreshToken refreshToken = refreshTokenRepository.findByToken(token).orElseThrow(() -> new BadCredentialsException("Invalid Refresh Token"));
+		RefreshToken refreshToken = find(token);
 
 		if (!refreshToken.getUsername().equals(username))
 		{
 			throw new BadCredentialsException("Token, Username mismatch!");
 		}
 
-		refreshTokenRepository.delete(refreshToken);
+		consume(refreshToken);
+	}
+
+	private RefreshToken find(String token)
+	{
+		return refreshTokenRepository.findByToken(TokenHash.of(token))
+				.orElseThrow(() -> new BadCredentialsException("Invalid Refresh Token"));
+	}
+
+	private void consume(RefreshToken refreshToken)
+	{
+		if (refreshTokenRepository.consume(refreshToken.getId()) == 0)
+		{
+			// Another request used it between the lookup and now.
+			throw new BadCredentialsException("Invalid Refresh Token");
+		}
 	}
 
 	private boolean isExpired(RefreshToken refreshToken)

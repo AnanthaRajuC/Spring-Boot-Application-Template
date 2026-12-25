@@ -194,39 +194,6 @@ class TestSBtemplateApplication
 	}
 
 	@Test
-	void personApisAreRateLimitedPerApiKey() throws Exception
-	{
-		String token = JsonPath.read(login("Admin1", PASSWORD), "$.authenticationToken");
-
-		for (String path : new String[] {"/api/v1/persons", "/api/v1/persons/1"})
-		{
-			mockMvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-				.andExpect(status().isBadRequest());
-
-			mockMvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, "Bearer " + token).header("X-api-key", "BX001-" + path))
-				.andExpect(status().isOk())
-				.andExpect(header().string("X-Rate-Limit-Remaining", "49"));
-		}
-	}
-
-	@Test
-	void exhaustedRateLimitIsRejected() throws Exception
-	{
-		String token = JsonPath.read(login("AdminTrainee1", PASSWORD), "$.authenticationToken");
-		String apiKey = "FREE-" + UUID.randomUUID();
-
-		for (int i = 0; i < 25; i++)
-		{
-			mockMvc.perform(get("/api/v1/persons/1").header(HttpHeaders.AUTHORIZATION, "Bearer " + token).header("X-api-key", apiKey))
-				.andExpect(status().isOk());
-		}
-
-		mockMvc.perform(get("/api/v1/persons/1").header(HttpHeaders.AUTHORIZATION, "Bearer " + token).header("X-api-key", apiKey))
-			.andExpect(status().isTooManyRequests())
-			.andExpect(header().exists("X-Rate-Limit-Retry-After-Seconds"));
-	}
-
-	@Test
 	void healthEndpointIsPublic() throws Exception
 	{
 		mockMvc.perform(get("/actuator/health"))
@@ -299,9 +266,7 @@ class TestSBtemplateApplication
 		mockMvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(credentials(username, "s3cret-password")))
 			.andExpect(status().isUnauthorized());
 
-		VerificationToken verificationToken = verificationTokenFor(username);
-
-		mockMvc.perform(get("/api/v1/auth/verification/" + verificationToken.getToken()))
+		mockMvc.perform(get("/api/v1/auth/verification/" + Tokens.verificationToken(verificationTokenRepository, username)))
 			.andExpect(status().isOk());
 
 		mockMvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(credentials(username, "s3cret-password")))
@@ -324,13 +289,11 @@ class TestSBtemplateApplication
 				.content("{\"username\":\"johndoe\",\"email\":\"someone@example.com\",\"password\":\"long-enough-password\"}"))
 			.andExpect(status().isBadRequest());
 
-		// Names and addresses that differ only in case are taken too, on every database.
-		for (String taken : new String[] {"\"username\":\"JohnDoe\",\"email\":\"other@example.com\"", "\"username\":\"someone-new\",\"email\":\"JohnDoe@Example.com\""})
-		{
-			mockMvc.perform(post("/api/v1/auth/signup").contentType(MediaType.APPLICATION_JSON)
-					.content("{" + taken + ",\"password\":\"long-enough-password\"}"))
-				.andExpect(status().isBadRequest());
-		}
+		// Names that differ only in case are taken too, on every database. A taken address is not given away, see
+		// SecurityHardeningTests.
+		mockMvc.perform(post("/api/v1/auth/signup").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"username\":\"JohnDoe\",\"email\":\"other@example.com\",\"password\":\"long-enough-password\"}"))
+			.andExpect(status().isBadRequest());
 	}
 
 	@Test
@@ -356,7 +319,7 @@ class TestSBtemplateApplication
 		String username = "user-" + UUID.randomUUID().toString().substring(0, 8);
 
 		signup(username);
-		mockMvc.perform(get("/api/v1/auth/verification/" + verificationTokenFor(username).getToken())).andExpect(status().isOk());
+		mockMvc.perform(get("/api/v1/auth/verification/" + Tokens.verificationToken(verificationTokenRepository, username))).andExpect(status().isOk());
 		String session = login(username, "s3cret-password");
 
 		mockMvc.perform(delete("/rbac/user/" + username).with(httpBasic("Admin1", PASSWORD))).andExpect(status().isOk());
@@ -382,13 +345,14 @@ class TestSBtemplateApplication
 
 		signup(username);
 
+		String token = Tokens.verificationToken(verificationTokenRepository, username);
 		VerificationToken verificationToken = verificationTokenFor(username);
 		verificationToken.setExpiryDate(Instant.now().minusSeconds(60));
 		verificationTokenRepository.save(verificationToken);
 
 		long usersBefore = userRepository.count();
 
-		mockMvc.perform(get("/api/v1/auth/verification/" + verificationToken.getToken()))
+		mockMvc.perform(get("/api/v1/auth/verification/" + token))
 			.andExpect(status().isOk());
 
 		assertThat(userRepository.findByUsername(username)).isEmpty();

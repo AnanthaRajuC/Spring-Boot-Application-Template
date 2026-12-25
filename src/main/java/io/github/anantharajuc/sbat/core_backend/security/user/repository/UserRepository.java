@@ -31,6 +31,8 @@ public interface UserRepository extends JpaRepository<User, Long>
 
 	boolean existsByUsernameIgnoreCaseOrEmailIgnoreCase(String username, String email);
 
+	boolean existsByUsernameIgnoreCase(String username);
+
 	/** Whether at least one user with the given role is able to log in. */
 	@Query("select count(u) > 0 from User u join u.roles r where r.name = :roleName and u.isEnabled = true")
 	boolean existsEnabledUserWithRole(@Param("roleName") String roleName);

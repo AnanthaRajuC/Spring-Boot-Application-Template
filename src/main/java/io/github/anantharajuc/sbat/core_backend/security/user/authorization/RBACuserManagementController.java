@@ -5,7 +5,12 @@ import java.util.Optional;
 
 import jakarta.validation.Valid;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springdoc.core.annotations.ParameterObject;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,7 +21,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import io.github.anantharajuc.sbat.core_backend.security.user.model.User;
 import io.github.anantharajuc.sbat.core_backend.user.model.dto.UserDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
@@ -40,11 +44,11 @@ public class RBACuserManagementController
 	 */
 	@PostMapping("/user")
 	@ResponseStatus(HttpStatus.CREATED)
-	public UserDTO createUser(@Valid @RequestBody User user)
+	public UserDTO createUser(@Valid @RequestBody CreateUserRequest request)
 	{
-		log.info("-----> Create RBAC User : {}", user.getUsername());
+		log.info("-----> Create RBAC User : {}", request.username());
 
-		return userServiceImpl.createUser(user);
+		return userServiceImpl.createUser(request);
 	}
 
 	@GetMapping(value="/user/{username}")
@@ -54,9 +58,12 @@ public class RBACuserManagementController
 	}
 
 	@GetMapping(value="/user")
-	public List<UserDTO> getusers()
+	@Operation(summary="List users", description="Paged, 100 at a time by default. The X-Total-Count header holds the number of users.")
+	public ResponseEntity<List<UserDTO>> getusers(@ParameterObject @PageableDefault(size=100, sort="id") Pageable pageable)
 	{
-		return userServiceImpl.getAllUsers();
+		Page<UserDTO> users = userServiceImpl.getAllUsers(pageable);
+
+		return ResponseEntity.ok().header("X-Total-Count", String.valueOf(users.getTotalElements())).body(users.getContent());
 	}
 
 	@DeleteMapping("/user/{username}")

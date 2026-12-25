@@ -35,7 +35,7 @@ public class AuthenticationSuccessEventListener implements ApplicationListener<A
 
         if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes)
         {
-            loginAttemptService.loginSucceeded(attributes.getRequest().getRemoteAddr());
+            loginAttemptService.loginSucceeded(attributes.getRequest().getRemoteAddr(), e.getAuthentication().getName());
         }
     }
 }

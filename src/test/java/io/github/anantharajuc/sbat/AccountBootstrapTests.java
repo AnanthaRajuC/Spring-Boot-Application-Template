@@ -110,7 +110,7 @@ class AccountBootstrapTests
 	@Test
 	void shortAdministratorPasswordStopsStartup()
 	{
-		SecurityProperties properties = new SecurityProperties(null, null, null, 5, null, false,
+		SecurityProperties properties = new SecurityProperties(null, null, null, 5, 25, null, false, false,
 				new SecurityProperties.Admin("second-admin", "second@example.com", "too-short"));
 
 		AccountBootstrap bootstrap = new AccountBootstrap(properties, userRepository, roleRepository, passwordEncoder, transactionTemplate);

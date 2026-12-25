@@ -28,7 +28,7 @@ public class AuthenticationFailureEventListener implements ApplicationListener<A
     {
         if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes)
         {
-            loginAttemptService.loginFailed(attributes.getRequest().getRemoteAddr());
+            loginAttemptService.loginFailed(attributes.getRequest().getRemoteAddr(), e.getAuthentication().getName());
         }
     }
 }

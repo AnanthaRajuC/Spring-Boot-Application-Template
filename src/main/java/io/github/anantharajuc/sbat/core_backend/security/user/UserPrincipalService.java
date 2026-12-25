@@ -38,7 +38,7 @@ public class UserPrincipalService implements UserDetailsService
 	{
 		String ip = currentClientIp();
 
-		if (ip != null && loginAttemptService.isBlocked(ip))
+		if (ip != null && loginAttemptService.isBlocked(ip, username))
 		{
 			log.info("-----> Login rejected, {} is blocked after too many failed login attempts.", ip);
 

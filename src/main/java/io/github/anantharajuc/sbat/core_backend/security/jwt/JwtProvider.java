@@ -21,6 +21,9 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class JwtProvider
 {
+	/** The token version of the user when the token was issued, see {@code User.tokenVersion}. */
+	public static final String VERSION_CLAIM = "ver";
+
 	private final JwtEncoder jwtEncoder;
 	private final OtherServicesImpl otherServicesImpl;
 	private final SecurityProperties securityProperties;
@@ -29,7 +32,7 @@ public class JwtProvider
 	 * @param username subject of the token
 	 * @return the signed token together with its expiry
 	 */
-	public IssuedToken generateTokenWithUserName(String username)
+	public IssuedToken generateTokenWithUserName(String username, int tokenVersion)
 	{
 		Instant now = Instant.now();
 		Instant expiresAt = now.plusSeconds(otherServicesImpl.getJwtExpirationTime());
@@ -37,6 +40,7 @@ public class JwtProvider
 		JwtClaimsSet claims = JwtClaimsSet.builder()
 				.issuer(securityProperties.jwt().issuer())
 				.subject(username)
+				.claim(VERSION_CLAIM, tokenVersion)
 				.issuedAt(now)
 				.expiresAt(expiresAt)
 				.build();

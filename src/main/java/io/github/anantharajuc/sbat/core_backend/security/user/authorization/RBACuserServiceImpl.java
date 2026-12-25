@@ -4,8 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import io.github.anantharajuc.sbat.core_backend.security.SessionTerminator;
+import io.github.anantharajuc.sbat.core_backend.security.user.model.RetiredUsername;
+import io.github.anantharajuc.sbat.core_backend.security.user.repository.RetiredUsernameRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,40 +47,47 @@ public class RBACuserServiceImpl implements RBACuserService
 	private final VerificationTokenRepository verificationTokenRepository;
 	private final RefreshTokenRepository refreshTokenRepository;
 	private final PasswordEncoder passwordEncoder;
-	private final ModelMapper modelMapper;
+	private final RetiredUsernameRepository retiredUsernameRepository;
+	private final SessionTerminator sessionTerminator;
 
 	@Override
 	@Transactional
-	public UserDTO createUser(User user)
+	public UserDTO createUser(CreateUserRequest request)
 	{
-		if (user.getPassword() == null || user.getPassword().isBlank())
-		{
-			throw new OtherExceptions("A password is required");
-		}
-
-		if (userRepository.existsByUsernameIgnoreCaseOrEmailIgnoreCase(user.getUsername(), user.getEmail()))
+		if (userRepository.existsByUsernameIgnoreCaseOrEmailIgnoreCase(request.username(), request.email()))
 		{
 			throw new OtherExceptions("Username or email is already registered.");
 		}
 
-		List<Role> roles = new ArrayList<>();
-
-		for (Role requested : user.getRoles() == null ? List.<Role>of() : user.getRoles())
+		if (retiredUsernameRepository.existsById(RetiredUsername.key(request.username())))
 		{
-			roles.add(roleRepository.findByName(requested.getName()).orElseGet(() -> createRole(requested)));
+			throw new OtherExceptions("That username is not available.");
 		}
 
-		user.setId(null);
-		user.setPassword(passwordEncoder.encode(user.getPassword()));
+		List<Role> roles = new ArrayList<>();
+
+		for (CreateUserRequest.RoleRequest requested : request.roles() == null ? List.<CreateUserRequest.RoleRequest>of() : request.roles())
+		{
+			roles.add(roleRepository.findByName(requested.name()).orElseGet(() -> createRole(requested)));
+		}
+
+		User user = new User();
+		user.setUsername(request.username());
+		user.setEmail(request.email());
+		user.setPassword(passwordEncoder.encode(request.password()));
+		user.setEnabled(Boolean.TRUE.equals(request.enabled()));
+		user.setAccountNonExpired(Boolean.TRUE.equals(request.accountNonExpired()));
+		user.setAccountNonLocked(Boolean.TRUE.equals(request.accountNonLocked()));
+		user.setCredentialsNonExpired(Boolean.TRUE.equals(request.credentialsNonExpired()));
 		user.setRoles(roles);
 
-		return toDTO(userRepository.save(user));
+		return UserDTO.from(userRepository.save(user));
 	}
 
 	@Override
 	public Optional<UserDTO> getUserByUsername(String username)
 	{
-		return userRepository.findByUsername(username).map(this::toDTO);
+		return userRepository.findByUsername(username).map(UserDTO::from);
 	}
 
 	@Override
@@ -93,26 +104,31 @@ public class RBACuserServiceImpl implements RBACuserService
 		refreshTokenRepository.deleteByUsername(user.getUsername());
 		userRepository.delete(user);
 
+		// Whatever the user created is filed under the name, so nobody else gets it.
+		retiredUsernameRepository.save(new RetiredUsername(user.getUsername()));
+		sessionTerminator.terminate(user.getUsername(), null);
+
 		return ResponseEntity
 				.ok()
 				.build();
 	}
 
 	@Override
-	public List<UserDTO> getAllUsers()
+	@Transactional(readOnly=true)
+	public Page<UserDTO> getAllUsers(Pageable pageable)
 	{
-		return userRepository.findAll().stream().map(this::toDTO).toList();
+		return userRepository.findAll(pageable).map(UserDTO::from);
 	}
 
-	private Role createRole(Role requested)
+	private Role createRole(CreateUserRequest.RoleRequest requested)
 	{
 		List<String> permissionNames = new ArrayList<>();
 
-		if (requested.getPermissions() == null || requested.getPermissions().isEmpty())
+		if (requested.permissions() == null || requested.permissions().isEmpty())
 		{
-			log.info("-----> Role {} doesn't have permissions explicitly defined, using the defaults.", requested.getName());
+			log.info("-----> Role {} doesn't have permissions explicitly defined, using the defaults.", requested.name());
 
-			String resource = requested.getName().replace("ROLE_", "");
+			String resource = requested.name().replace("ROLE_", "");
 
 			for (String suffix : DEFAULT_PERMISSIONS)
 			{
@@ -121,7 +137,7 @@ public class RBACuserServiceImpl implements RBACuserService
 		}
 		else
 		{
-			requested.getPermissions().forEach(permission -> permissionNames.add(permission.getName()));
+			requested.permissions().forEach(permission -> permissionNames.add(permission.name()));
 		}
 
 		List<Permission> permissions = permissionNames.stream()
@@ -129,14 +145,9 @@ public class RBACuserServiceImpl implements RBACuserService
 				.toList();
 
 		Role role = new Role();
-		role.setName(requested.getName());
+		role.setName(requested.name());
 		role.setPermissions(new ArrayList<>(permissions));
 
 		return roleRepository.save(role);
-	}
-
-	private UserDTO toDTO(User user)
-	{
-		return modelMapper.map(user, UserDTO.class);
 	}
 }

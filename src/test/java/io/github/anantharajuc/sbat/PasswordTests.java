@@ -120,7 +120,9 @@ class PasswordTests
 		change(token, OLD, NEW).andExpect(status().isNoContent());
 
 		refresh(login).andExpect(status().isUnauthorized());
-		apiLogin(username, NEW).andExpect(status().isOk());
+		// The access token issued before the change no longer works either.
+		change(token, NEW, OLD).andExpect(status().isUnauthorized());
+		token = JsonPath.read(body(apiLogin(username, NEW).andExpect(status().isOk())), "$.authenticationToken");
 
 		for (int i = 0; i < 5; i++)
 		{
@@ -217,7 +219,7 @@ class PasswordTests
 	private String activeUser() throws Exception
 	{
 		String username = signedUpUser();
-		String token = verificationTokenRepository.findByUserUsername(username).orElseThrow().getToken();
+		String token = Tokens.verificationToken(verificationTokenRepository, username);
 
 		mockMvc.perform(get("/api/v1/auth/verification/" + token)).andExpect(status().isOk());
 

@@ -43,6 +43,11 @@ public class JwtConfiguration
 
 		if (jwt.keyStore() == null)
 		{
+			if (securityProperties.requirePersistentKeys())
+			{
+				throw new OtherExceptions("No JWT key store configured. Set JWT_KEY_STORE (sbat.security.jwt.key-store), "
+						+ "see documents/DEPLOYMENT.md");
+			}
 			log.warn("No JWT key store configured (sbat.security.jwt.key-store), generating an ephemeral RSA key pair. Tokens will not survive a restart.");
 
 			return generateKeyPair();

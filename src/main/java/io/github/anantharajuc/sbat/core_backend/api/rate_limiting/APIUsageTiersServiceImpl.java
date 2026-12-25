@@ -11,46 +11,34 @@ import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.Bucket;
 
 /**
- * Class that implements the API usage plans service methods.
- * 
- * @author <a href="mailto:arcswdev@gmail.com">Anantha Raju C</a>
- * @since 25/09/2020
+ * One bucket per user, in memory. A restart refills every bucket and each instance counts on its own; for a limit that
+ * holds across instances, keep the buckets in a shared store (Bucket4j supports several) or limit at the gateway.
  */
 @Service
 public class APIUsageTiersServiceImpl implements APIUsageTiersService
 {
-	// Bounded, so clients sending random API keys cannot exhaust the memory.
-	private final Cache<String, Bucket> cache = Caffeine.newBuilder()
-			.maximumSize(10_000)
-			.expireAfterAccess(Duration.ofHours(1))
-			.build();
+	private final RateLimitProperties properties;
+	private final Cache<String, Bucket> cache;
 
-	/**
-	 * @see APIUsageTiersService#resolveBucket(String)
-	 */
-	@Override
-	public Bucket resolveBucket(String apiKey) 
+	public APIUsageTiersServiceImpl(RateLimitProperties properties)
 	{
-		return cache.get(apiKey, this::newBucket);
+		this.properties = properties;
+		// A bucket is full again after one window, so forgetting an idle one after that changes nothing.
+		this.cache = Caffeine.newBuilder()
+				.maximumSize(100_000)
+				.expireAfterAccess(properties.window().plus(Duration.ofMinutes(1)))
+				.build();
 	}
 
-	/**
-	 * @see APIUsageTiersService#newBucket(String)
-	 */
 	@Override
-	public Bucket newBucket(String apiKey) 
+	public Bucket resolveBucket(String username, APIUsageTiersEnum tier)
 	{
-		APIUsageTiersEnum pricingPlan = APIUsageTiersEnum.resolvePlanFromApiKey(apiKey);
-		
-		return bucket(pricingPlan.getLimit());
-	}
+		return cache.get(tier + " " + username, key -> {
+			long capacity = properties.capacity(tier);
 
-	/**
-	 * @see APIUsageTiersService#bucket(Bandwidth)
-	 */
-	@Override
-	public Bucket bucket(Bandwidth limit) 
-	{		
-		return Bucket.builder().addLimit(limit).build();
+			return Bucket.builder()
+					.addLimit(Bandwidth.builder().capacity(capacity).refillIntervally(capacity, properties.window()).build())
+					.build();
+		});
 	}
 }

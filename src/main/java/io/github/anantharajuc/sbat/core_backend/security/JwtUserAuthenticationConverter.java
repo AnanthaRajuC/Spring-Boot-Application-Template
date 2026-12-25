@@ -6,8 +6,11 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.authentication.AccountStatusUserDetailsChecker;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
 import org.springframework.stereotype.Component;
 
+import io.github.anantharajuc.sbat.core_backend.security.jwt.JwtProvider;
+import io.github.anantharajuc.sbat.core_backend.security.user.UserPrincipal;
 import io.github.anantharajuc.sbat.core_backend.security.user.UserPrincipalService;
 import lombok.AllArgsConstructor;
 
@@ -29,6 +32,13 @@ public class JwtUserAuthenticationConverter implements Converter<Jwt, AbstractAu
 		UserDetails userDetails = userPrincipalService.loadUserForToken(jwt.getSubject());
 
 		accountStatusChecker.check(userDetails);
+
+		// Tokens from before 1.4.0 carry no version, which counts as 0.
+		Number version = jwt.getClaim(JwtProvider.VERSION_CLAIM);
+		if (userDetails instanceof UserPrincipal principal && principal.getUser().getTokenVersion() != (version == null ? 0 : version.intValue()))
+		{
+			throw new InvalidBearerTokenException("The password has changed since this token was issued");
+		}
 
 		return UsernamePasswordAuthenticationToken.authenticated(userDetails, jwt, userDetails.getAuthorities());
 	}

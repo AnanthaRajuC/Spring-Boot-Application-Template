@@ -56,7 +56,6 @@
 		<jquery.version>3.7.1</jquery.version>
 		<springdoc.version>3.1.1</springdoc.version>
 		<bucket4j.version>8.20.0</bucket4j.version>
-		<modelmapper.version>3.2.6</modelmapper.version>
 		<jacoco.version>0.8.15</jacoco.version>
 	</properties>
 
@@ -188,11 +187,6 @@
 			<groupId>com.bucket4j</groupId>
 			<artifactId>bucket4j_jdk17-core</artifactId>
 			<version>${bucket4j.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.modelmapper</groupId>
-			<artifactId>modelmapper</artifactId>
-			<version>${modelmapper.version}</version>
 		</dependency>
 
 		<!-- Start - POJO creation made easy -->

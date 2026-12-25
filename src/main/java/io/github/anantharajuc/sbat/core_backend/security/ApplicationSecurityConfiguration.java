@@ -114,8 +114,10 @@ public class ApplicationSecurityConfiguration
 		CorsConfiguration configuration = new CorsConfiguration();
 		configuration.setAllowedOrigins(allowedOrigins);
 		configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
+		// X-api-key is no longer read, but browser clients that still send it must pass the preflight.
 		configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-api-key", "X-Request-Id"));
-		configuration.setExposedHeaders(List.of("Location", "X-Request-Id", "X-Rate-Limit-Remaining", "X-Rate-Limit-Retry-After-Seconds"));
+		configuration.setExposedHeaders(List.of("Location", "X-Request-Id", "X-Total-Count", "Retry-After",
+				"X-Rate-Limit-Remaining", "X-Rate-Limit-Retry-After-Seconds"));
 
 		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 		source.registerCorsConfiguration("/**", configuration);
@@ -206,6 +208,12 @@ public class ApplicationSecurityConfiguration
 		if (StringUtils.hasText(securityProperties.rememberMeKey()))
 		{
 			return securityProperties.rememberMeKey();
+		}
+
+		if (securityProperties.requirePersistentKeys())
+		{
+			throw new IllegalStateException("No remember-me key configured. Set REMEMBER_ME_KEY (sbat.security.remember-me-key), "
+					+ "see documents/DEPLOYMENT.md");
 		}
 
 		log.warn("No remember-me key configured (sbat.security.remember-me-key), using a random key. Remember-me cookies will not survive a restart.");

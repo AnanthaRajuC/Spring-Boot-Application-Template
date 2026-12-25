@@ -17,6 +17,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 public record AccountProperties(
 		@DefaultValue("30m") Duration passwordResetValidity,
 		@DefaultValue("1m") Duration emailCooldown,
-		@DefaultValue("24h") Duration unverifiedRetention)
+		@DefaultValue("24h") Duration unverifiedRetention,
+		@DefaultValue("10") long mailRequestsPerHour)
 {
 }

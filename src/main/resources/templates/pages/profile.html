@@ -58,7 +58,7 @@
 				</tr>
 				<tr th:each="data :${data}">
 					<td th:text="Roles"> Key </span></td>
-					<td><span th:text="${data.roles}"> Value </span></td>
+					<td><span th:each="role, state : ${data.roles}" th:text="${role.name} + (${state.last} ? '' : ', ')">ROLE_PERSON</span></td>
 				</tr>
 
 			</tbody>
