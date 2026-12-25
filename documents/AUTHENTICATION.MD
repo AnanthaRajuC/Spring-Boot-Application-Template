@@ -46,7 +46,7 @@ Users register with a username, an e-mail address and a password. The account st
 |-------------------------------------------------|--------|---------------------|
 |`http://localhost:8080/api/v1/auth/signup`       | POST   | [JSON](#signup)     |
 
-Validation: a valid e-mail address, a username of 3 to 50 characters and a password of at least 8 characters and at most 72 bytes, otherwise `400 Bad Request`. A username that is taken, reserved or belonged to a deleted user also gives `400`.
+Validation: a valid e-mail address, a username of 3 to 50 letters a-z, digits or `. _ @ + -`, and a password of at least 8 characters and at most 72 bytes, otherwise `400 Bad Request`. A username that is taken, reserved or belonged to a deleted user also gives `400`.
 
 An e-mail address that already has an account is **not** reported: the answer is the same as for a successful sign-up, no account is created, and the owner of the address gets an e-mail saying so. Each client address may sign up, ask for a reset link or ask for the verification e-mail 10 times an hour in total.
 
@@ -103,7 +103,7 @@ Response:
 *	`authenticationToken` is an RS256 signed JWT. Send it as `Authorization: Bearer <authenticationToken>`. It is valid for the number of seconds stored in the `jwtExpirationTime` application setting (300 by default); `expiresAt` is that moment.
 *	`refreshToken` is used to get a new access token without sending the password again.
 
-Wrong credentials, a disabled (unverified) account or a blocked client all give `401 Unauthorized`.
+Wrong credentials, a disabled (unverified) account or a blocked client all give `401 Unauthorized`. A disabled account answers exactly like a wrong password.
 
 ### Forgotten and changed passwords
 
@@ -165,6 +165,8 @@ Failed logins are counted for the web form, HTTP Basic and the API login, in two
 *	per client address over all usernames: after 25 failures (`sbat.security.max-login-attempts-per-address`) the address is blocked altogether.
 
 A block lasts 15 minutes from the last failure (`sbat.security.login-block-duration`); even correct credentials are refused meanwhile. A successful login clears only the count for its own username, so signing in to one account gives no new guesses at another. Accounts are never locked for everyone, which would let a stranger lock you out.
+
+Requests sent all at once get no more password checks than requests sent one by one: a check is reserved before it starts.
 
 The counts are kept in memory, see [running more than one instance](DEPLOYMENT.md#running-more-than-one-instance).
 

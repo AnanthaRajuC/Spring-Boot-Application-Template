@@ -18,6 +18,9 @@ This project is using [Semantic Versioning 2.0.0](http://semver.org/)
  - The API rate limit is per user. Before, any new `X-api-key` value got a fresh quota.
  - Signing up, password reset and resending the verification e-mail are limited to 10 an hour per address.
  - Signing up with a registered e-mail address no longer says so; its owner is told by e-mail.
+ - A login to a disabled or locked account answers like a wrong password, which otherwise told whether such a sign-up had created an account.
+ - Login limits hold when requests arrive all at once, and for other spellings of a name that the database treats as equal.
+ - A sign in that runs while the password changes does not survive it.
  - Refresh and verification tokens are stored hashed. A password change also ends access tokens already issued.
  - The production profile verifies the database certificate and does not start without signing keys.
  - Admin created passwords follow the same rules as others, and the admin API no longer takes or returns database entities.
@@ -36,12 +39,15 @@ This project is using [Semantic Versioning 2.0.0](http://semver.org/)
  - The user endpoint echoed the `X-api-key` header.
 
 ### Upgrade notes
- - **Production may not start until configured.** Set `JWT_KEY_STORE` and `REMEMBER_ME_KEY`. If your database's certificate cannot be verified, set `DB_SSL_MODE` (`REQUIRED` for MySQL, `require` for PostgreSQL) or give it the authority's certificate, see [database encryption](DEPLOYMENT.md#database-encryption). A database without TLS needs `DISABLED` or `disable`.
+ - **Production may not start until configured.** Set `JWT_KEY_STORE` and `REMEMBER_ME_KEY`. If your database's certificate cannot be verified, set `DB_SSL_MODE` (`REQUIRED` for MySQL, `require` for PostgreSQL) or give it the authority's certificate, see [database encryption](DEPLOYMENT.md#database-encryption). A database without TLS needs `disable` (PostgreSQL), or `DISABLED` together with `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true` (MySQL).
  - **API clients:** `X-api-key` is ignored, and the tier follows from the role. After a password change, sign in again. Signing up with a registered address answers `200`.
+ - **Usernames** chosen from now on hold letters a-z, digits and `. _ @ + -` only. Existing names keep working.
+ - **Unverified accounts** can no longer tell from the answer that they are unverified: the login page says to open the link in the e-mail.
+ - **`FORWARD_HEADERS_STRATEGY`:** use `native`. `framework` lets clients choose the address the limits see, unless the proxy overwrites `X-Forwarded-For`.
  - **Page sizes:** at most 100 (was 500). `/rbac/user` returns 100 users at a time (`page`, `size`) with `X-Total-Count`.
  - **Database:** migration `V0_0_12` hashes existing tokens in place, so sessions and links keep working. If you already have your own `V0_0_12`, for example from the feature guide, keep yours and renumber the template's script to a higher free number.
- - **Users deleted before this version** are not reserved. To find names that still own sample records, run `SELECT DISTINCT created_by FROM example_person WHERE LOWER(created_by) NOT IN (SELECT LOWER(username) FROM user)` (quote `"user"` in PostgreSQL) and add each, in lower case, to `sbat_auth_retired_username`. Do the same for your own tables.
- - **Code that extends the template:** `RefreshTokenService` returns the new token as `Issued`, `APIUsageTiersService.resolveBucket` takes a username and tier, and ModelMapper is no longer a dependency.
+ - **Users deleted before this version** are not reserved. To find names that still own sample records, run `SELECT DISTINCT created_by FROM example_person WHERE LOWER(created_by) NOT IN (SELECT LOWER(username) FROM user)` (quote `"user"` in PostgreSQL) and add each, in lower case, to `sbat_auth_reserved_username`. Do the same for your own tables.
+ - **Code that extends the template:** `RefreshTokenService` takes the token version and returns the new token as `Issued`, the `AuthenticationManager` uses `ThrottledAuthenticationProvider`, the unused authentication listeners and failure handler are gone, `APIUsageTiersService.resolveBucket` takes a username and tier, and ModelMapper is no longer a dependency.
 
 ## 1.3.0 - 2026-12-25
 

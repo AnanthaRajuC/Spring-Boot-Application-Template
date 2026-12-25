@@ -28,6 +28,8 @@ Use the **`production`** profile (`SPRING_PROFILES_ACTIVE=production`) with a My
 | [ ] HTTPS, usually at a reverse proxy | `FORWARD_HEADERS_STRATEGY=native` behind a proxy | All visitors seem to have the proxy's address: a few failed logins block everyone |
 | [ ] Web front ends on other addresses | `CORS_ALLOWED_ORIGINS` | Their browsers cannot call the API |
 
+`native` accepts the forwarded address only from a proxy on a private network. Avoid `framework`: it takes the first entry of `X-Forwarded-For`, which the client chooses unless the proxy overwrites the header, and every login and mail limit could then be dodged.
+
 Also:
 
 *	The seeded demo users are disabled automatically; leave `sbat.security.demo-users-enabled` unset. Delete the sample `example_*` data if you don't need it.
@@ -42,6 +44,8 @@ The production profile connects with TLS and checks that the server's certificat
 |---|---|---|---|
 | MySQL | `VERIFY_IDENTITY` (production default), `VERIFY_CA` | `REQUIRED` | `DISABLED` |
 | PostgreSQL | `verify-full` (production default), `verify-ca` | `require` | `disable` |
+
+MySQL without TLS (`DISABLED`) also needs `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true`, so that the driver can send the password.
 
 Use an unverified mode only where nobody can get between the application and the database. The Compose files do: their database is reachable only inside the Compose network and has no certificate from a known authority.
 

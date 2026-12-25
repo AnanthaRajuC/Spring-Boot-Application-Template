@@ -11,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import io.github.anantharajuc.sbat.core_backend.email.Email;
 import io.github.anantharajuc.sbat.core_backend.email.EmailServiceImpl;
-import io.github.anantharajuc.sbat.core_backend.infra.exception.FailedLoginAttemptException;
 import io.github.anantharajuc.sbat.core_backend.infra.exception.OtherExceptions;
 import io.github.anantharajuc.sbat.core_backend.security.SessionTerminator;
 import io.github.anantharajuc.sbat.core_backend.security.TokenHash;
@@ -24,8 +23,8 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Forgotten and changed passwords. A new password ends the other ways into the account: reset links, refresh tokens,
- * web sessions and remember-me cookies (which are signed with the password hash). An access token that was already
- * issued stays valid until it expires.
+ * web sessions, remember-me cookies (which are signed with the password hash) and access tokens already issued (which
+ * carry the version of the password they were issued after).
  */
 @Service
 @Transactional
@@ -80,22 +79,19 @@ public class PasswordService
 	public void change(String username, String currentPassword, String newPassword, String sessionToKeep)
 	{
 		// Guessing the current password with a stolen session or token is throttled like a login, per account.
-		if (loginAttemptService.isPasswordGuessBlocked(username))
+		try (var attempt = loginAttemptService.passwordCheck(username))
 		{
-			throw new FailedLoginAttemptException();
+			User user = userRepository.findByUsername(username).orElseThrow(() -> new OtherExceptions("User does not exist"));
+
+			if (!passwordEncoder.matches(currentPassword, user.getPassword()))
+			{
+				attempt.failed();
+				throw new OtherExceptions("The current password is wrong.");
+			}
+
+			attempt.succeeded();
+			replacePassword(user, newPassword, sessionToKeep);
 		}
-
-		User user = userRepository.findByUsername(username).orElseThrow(() -> new OtherExceptions("User does not exist"));
-
-		if (!passwordEncoder.matches(currentPassword, user.getPassword()))
-		{
-			loginAttemptService.passwordGuessFailed(username);
-
-			throw new OtherExceptions("The current password is wrong.");
-		}
-
-		loginAttemptService.passwordGuessSucceeded(username);
-		replacePassword(user, newPassword, sessionToKeep);
 	}
 
 	private void sendResetLink(User user)
@@ -130,6 +126,6 @@ public class PasswordService
 		tokenRepository.deleteByUser(user);
 		refreshTokenRepository.deleteByUsername(user.getUsername());
 
-		sessionTerminator.terminate(user.getUsername(), sessionToKeep);
+		sessionTerminator.terminateAfterCommit(user.getUsername(), sessionToKeep);
 	}
 }

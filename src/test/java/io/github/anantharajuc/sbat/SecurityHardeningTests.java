@@ -20,6 +20,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TimeZone;
@@ -41,6 +43,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -53,7 +58,16 @@ import io.github.anantharajuc.sbat.core_backend.email.Email;
 import io.github.anantharajuc.sbat.core_backend.email.EmailServiceImpl;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.repository.RefreshTokenRepository;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.repository.VerificationTokenRepository;
+import io.github.anantharajuc.sbat.core_backend.security.jwt.service.RefreshTokenServiceImpl;
+import io.github.anantharajuc.sbat.core_backend.security.user.AccountCleanup;
+import io.github.anantharajuc.sbat.core_backend.security.user.UserPrincipal;
+import io.github.anantharajuc.sbat.core_backend.security.user.authentication.CurrentPasswordSuccessHandler;
+import io.github.anantharajuc.sbat.core_backend.security.user.model.ReservedUsername;
+import io.github.anantharajuc.sbat.core_backend.security.user.model.User;
+import io.github.anantharajuc.sbat.core_backend.security.user.repository.ReservedUsernameRepository;
 import io.github.anantharajuc.sbat.core_backend.security.user.repository.UserRepository;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.persistence.EntityManagerFactory;
 
 /** Negative cases: what must be refused, hidden or limited. */
@@ -81,6 +95,21 @@ class SecurityHardeningTests
 
 	@Autowired
 	private EntityManagerFactory entityManagerFactory;
+
+	@Autowired
+	private ReservedUsernameRepository reservedUsernameRepository;
+
+	@Autowired
+	private RefreshTokenServiceImpl refreshTokenService;
+
+	@Autowired
+	private CurrentPasswordSuccessHandler successHandler;
+
+	@Autowired
+	private AccountCleanup accountCleanup;
+
+	@Autowired
+	private MeterRegistry meterRegistry;
 
 	@MockitoBean
 	private EmailServiceImpl emailService;
@@ -120,6 +149,45 @@ class SecurityHardeningTests
 		}
 
 		apiLogin(mine, PASSWORD, attacker).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void requestsSentAtOnceGetNoMoreGuesses() throws Exception
+	{
+		String victim = activeUser();
+		RequestPostProcessor attacker = fromIp(address());
+		Counter checked = meterRegistry.counter("sbat.login.failures");
+		double before = checked.count();
+
+		assertThat(atOnce(40, () -> apiLogin(victim, "guess", attacker).andReturn().getResponse().getStatus())).containsOnly(401);
+		assertThat(checked.count() - before).isEqualTo(5);
+	}
+
+	@Test
+	void manyRequestsAtOnceWithTheRightPasswordAllSucceed() throws Exception
+	{
+		String username = activeUser();
+		RequestPostProcessor caller = fromIp(address());
+
+		assertThat(atOnce(20, () -> mockMvc.perform(get("/api/v1/user/username/" + username).with(caller).with(httpBasic(username, PASSWORD)))
+				.andReturn().getResponse().getStatus())).containsOnly(200);
+	}
+
+	@Test
+	void otherSpellingsOfANameShareItsLimit() throws Exception
+	{
+		String username = activeUser();
+		RequestPostProcessor attacker = fromIp(address());
+		// A soft hyphen: MySQL finds the same account with it, the others find none. Neither may give more than five tries
+		// at the account.
+		String variant = username.substring(0, 2) + "\u00ad" + username.substring(2);
+
+		for (int i = 0; i < 5; i++)
+		{
+			apiLogin(username, "guess", attacker).andExpect(status().isUnauthorized());
+		}
+
+		apiLogin(variant, PASSWORD, attacker).andExpect(status().isUnauthorized());
 	}
 
 	// ---------------------------------------------------------------------------------------------------- Rate limits
@@ -189,6 +257,62 @@ class SecurityHardeningTests
 	}
 
 	@Test
+	void signingInDoesNotTellWhetherTheSignupCreatedAnAccount() throws Exception
+	{
+		String existing = activeUser();
+		String probeOfTaken = name();
+		String probeOfFree = name();
+		json("/api/v1/auth/signup", signup(probeOfTaken, existing + "@example.com"), fromIp(address())).andExpect(status().isOk());
+		json("/api/v1/auth/signup", signup(probeOfFree, probeOfFree + "@example.com"), fromIp(address())).andExpect(status().isOk());
+
+		// The second one exists, disabled. Neither the right nor a wrong password may show it, nor may the throttling.
+		for (String password : new String[] {PASSWORD, "wrong-password"})
+		{
+			assertThat(answer(probeOfFree, password, fromIp(address()))).isEqualTo(answer(probeOfTaken, password, fromIp(address())));
+		}
+		for (String probe : new String[] {probeOfTaken, probeOfFree})
+		{
+			RequestPostProcessor caller = fromIp(address());
+			Counter blocked = meterRegistry.counter("sbat.login.blocked");
+			double before = blocked.count();
+
+			for (int i = 0; i < 6; i++)
+			{
+				apiLogin(probe, PASSWORD, caller).andExpect(status().isUnauthorized());
+			}
+			assertThat(blocked.count() - before).isEqualTo(1);
+		}
+	}
+
+	@Test
+	void aHeldNameLastsAsLongAsAnUnverifiedAccount() throws Exception
+	{
+		String existing = activeUser();
+		String held = name();
+		json("/api/v1/auth/signup", signup(held, existing + "@example.com"), fromIp(address())).andExpect(status().isOk());
+
+		ReservedUsername reservation = reservedUsernameRepository.findById(held).orElseThrow();
+		// 10 minutes for the link, then 24 hours until an unverified account is removed.
+		assertThat(reservation.getExpiryDate()).isBetween(Instant.now().plus(Duration.ofHours(24)), Instant.now().plus(Duration.ofHours(25)));
+
+		reservation.extendTo(Instant.now().minusSeconds(1));
+		reservedUsernameRepository.save(reservation);
+		accountCleanup.run();
+
+		json("/api/v1/auth/signup", signup(held, name() + "@example.com"), fromIp(address())).andExpect(status().isOk());
+	}
+
+	@Test
+	void usernamesHoldPlainCharactersOnly() throws Exception
+	{
+		for (String username : new String[] {"zz\u0131", "j\u00e4ne", "with space", "soft\u00adhyphen"})
+		{
+			json("/api/v1/auth/signup", signup(username, name() + "@example.com"), fromIp(address())).andExpect(status().isBadRequest());
+			createUser(username, PASSWORD).andExpect(status().isBadRequest());
+		}
+	}
+
+	@Test
 	void signupCannotChooseRoles() throws Exception
 	{
 		String username = name();
@@ -247,6 +371,28 @@ class SecurityHardeningTests
 
 		assertThat(atOnce(() -> json("/api/v1/auth/password/reset", body, fromIp(address())).andReturn().getResponse().getStatus()))
 			.containsOnlyOnce(200).containsOnly(200, 400);
+	}
+
+	@Test
+	void aSignInThatRacedAPasswordChangeIsUseless() throws Exception
+	{
+		String username = activeUser();
+		User before = userRepository.findByUsername(username).orElseThrow();
+
+		mockMvc.perform(post("/api/v1/user/password").with(httpBasic(username, PASSWORD)).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"currentPassword\":\"" + PASSWORD + "\",\"newPassword\":\"another-long-password\"}"))
+			.andExpect(status().isNoContent());
+
+		// A login that checked the old password before the change, and stored its refresh token after it.
+		String late = refreshTokenService.generateRefreshToken(username, before.getTokenVersion()).token();
+		json("/api/v1/auth/refresh/token", "{\"token\":\"" + late + "\"}", fromIp(address())).andExpect(status().isUnauthorized());
+
+		// The same in the web UI, where the session is created after the password check.
+		UserPrincipal stale = new UserPrincipal(before);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		successHandler.onAuthenticationSuccess(new MockHttpServletRequest(), response,
+				UsernamePasswordAuthenticationToken.authenticated(stale, null, stale.getAuthorities()));
+		assertThat(response.getRedirectedUrl()).isEqualTo("/sbat/login?error");
 	}
 
 	// ---------------------------------------------------------------------------------------------------- Users
@@ -381,7 +527,11 @@ class SecurityHardeningTests
 
 	private static List<Integer> atOnce(Call call) throws Exception
 	{
-		int threads = 8;
+		return atOnce(8, call);
+	}
+
+	private static List<Integer> atOnce(int threads, Call call) throws Exception
+	{
 		ExecutorService pool = Executors.newFixedThreadPool(threads);
 		CyclicBarrier barrier = new CyclicBarrier(threads);
 		try
@@ -429,6 +579,12 @@ class SecurityHardeningTests
 	private static String signup(String username, String email)
 	{
 		return "{\"username\":\"" + username + "\",\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}";
+	}
+
+	private String answer(String username, String password, RequestPostProcessor caller) throws Exception
+	{
+		var response = apiLogin(username, password, caller).andReturn().getResponse();
+		return response.getStatus() + " " + JsonPath.read(response.getContentAsString(), "$.detail");
 	}
 
 	private String activeUser() throws Exception

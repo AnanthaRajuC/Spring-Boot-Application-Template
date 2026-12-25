@@ -11,9 +11,13 @@ import org.springframework.boot.web.servlet.ServletListenerRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.DefaultAuthenticationEventPublisher;
+import org.springframework.security.authentication.ProviderManager;
+import io.github.anantharajuc.sbat.core_backend.security.user.authentication.CurrentPasswordSuccessHandler;
+import io.github.anantharajuc.sbat.core_backend.security.user.authentication.ThrottledAuthenticationProvider;
 import org.springframework.security.config.Customizer;
-import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -130,6 +134,7 @@ public class ApplicationSecurityConfiguration
 	public SecurityFilterChain webSecurityFilterChain(HttpSecurity http,
 													  UserPrincipalService userPrincipalService,
 													  SecurityProperties securityProperties,
+													  CurrentPasswordSuccessHandler successHandler,
 													  @Value("${spring.h2.console.enabled:false}") boolean h2ConsoleEnabled,
 													  @Value("${spring.h2.console.path:/h2-console}") String h2ConsolePath)
 	{
@@ -152,7 +157,7 @@ public class ApplicationSecurityConfiguration
 			.headers(headers -> headers.frameOptions(frameOptions -> frameOptions.sameOrigin()))
 			.formLogin(form -> form
 				.loginPage("/sbat/login")
-				.defaultSuccessUrl("/sbat/index")
+				.successHandler(successHandler)
 				.failureUrl("/sbat/login?error")
 				.usernameParameter("sbat-username")
 				.passwordParameter("sbat-password")
@@ -180,9 +185,11 @@ public class ApplicationSecurityConfiguration
 	}
 
 	@Bean
-	public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception
+	public AuthenticationManager authenticationManager(ThrottledAuthenticationProvider provider, ApplicationEventPublisher events)
 	{
-		return authenticationConfiguration.getAuthenticationManager();
+		ProviderManager manager = new ProviderManager(provider);
+		manager.setAuthenticationEventPublisher(new DefaultAuthenticationEventPublisher(events));
+		return manager;
 	}
 
 	@Bean

@@ -6,11 +6,12 @@ import io.github.anantharajuc.sbat.core_backend.security.user.password.ValidPass
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /** What an administrator sends to create a user. Account flags that are left out are false. */
 public record CreateUserRequest(
-		@NotBlank @Size(max=255) String username,
+		@NotBlank @Size(max=255) @Pattern(regexp="[A-Za-z0-9._@+-]*", message="may hold letters a-z, digits and . _ @ + - only") String username,
 		@NotBlank @Email @Size(max=255) String email,
 		@NotBlank @ValidPassword String password,
 		Boolean enabled,

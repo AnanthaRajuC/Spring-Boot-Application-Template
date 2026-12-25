@@ -24,15 +24,16 @@ public class RefreshTokenServiceImpl implements RefreshTokenService
 	private final SecurityProperties securityProperties;
 
 	@Override
-	public Issued generateRefreshToken(String username)
+	public Issued generateRefreshToken(String username, int tokenVersion)
 	{
 		RefreshToken refreshToken = new RefreshToken();
 		String token = UUID.randomUUID().toString();
 		refreshToken.setToken(TokenHash.of(token));
 		refreshToken.setUsername(username);
+		refreshToken.setTokenVersion(tokenVersion);
 		refreshTokenRepository.save(refreshToken);
 
-		return new Issued(token, username);
+		return new Issued(token, username, tokenVersion);
 	}
 
 	@Override
@@ -56,7 +57,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService
 			throw new BadCredentialsException("Refresh Token expired, please login again");
 		}
 
-		return generateRefreshToken(refreshToken.getUsername());
+		return generateRefreshToken(refreshToken.getUsername(), refreshToken.getTokenVersion());
 	}
 
 	@Override

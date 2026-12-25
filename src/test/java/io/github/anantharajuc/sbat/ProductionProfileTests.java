@@ -14,7 +14,7 @@ class ProductionProfileTests
 	@Test
 	void theDatabaseConnectionIsVerified()
 	{
-		assertThat(url("production")).contains("sslMode=VERIFY_IDENTITY").doesNotContain("useSSL=false", "allowPublicKeyRetrieval");
+		assertThat(url("production")).contains("sslMode=VERIFY_IDENTITY").contains("allowPublicKeyRetrieval=false").doesNotContain("useSSL=false");
 		assertThat(url("production", "postgres")).contains("sslmode=verify-full");
 		assertThat(url("dev")).contains("sslMode=PREFERRED");
 		assertThat(url("dev", "postgres")).contains("sslmode=prefer");

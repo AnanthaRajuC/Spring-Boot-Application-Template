@@ -33,4 +33,7 @@ public class RefreshToken extends AuditEntity
 	
 	@Column(name="username")
 	String username;
+
+	@Column(name="token_version", nullable=false)
+	int tokenVersion;
 }

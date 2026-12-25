@@ -4,7 +4,7 @@ package io.github.anantharajuc.sbat.core_backend.security.jwt.service;
 public interface RefreshTokenService
 {
 	/** Creates a new refresh token for the given user. */
-	Issued generateRefreshToken(String username);
+	Issued generateRefreshToken(String username, int tokenVersion);
 
 	/**
 	 * Validates a refresh token and replaces it with a new one (rotation), so every refresh token can be used once.
@@ -18,7 +18,7 @@ public interface RefreshTokenService
 	void deleteByToken(String token, String username);
 
 	/** A new token as the client gets it. The database only keeps its hash. */
-	record Issued(String token, String username)
+	record Issued(String token, String username, int tokenVersion)
 	{
 	}
 }

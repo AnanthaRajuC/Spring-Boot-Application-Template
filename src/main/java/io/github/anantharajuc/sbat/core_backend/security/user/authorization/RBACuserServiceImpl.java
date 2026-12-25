@@ -8,8 +8,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import io.github.anantharajuc.sbat.core_backend.security.SessionTerminator;
-import io.github.anantharajuc.sbat.core_backend.security.user.model.RetiredUsername;
-import io.github.anantharajuc.sbat.core_backend.security.user.repository.RetiredUsernameRepository;
+import io.github.anantharajuc.sbat.core_backend.security.user.model.ReservedUsername;
+import io.github.anantharajuc.sbat.core_backend.security.user.repository.ReservedUsernameRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,7 +47,7 @@ public class RBACuserServiceImpl implements RBACuserService
 	private final VerificationTokenRepository verificationTokenRepository;
 	private final RefreshTokenRepository refreshTokenRepository;
 	private final PasswordEncoder passwordEncoder;
-	private final RetiredUsernameRepository retiredUsernameRepository;
+	private final ReservedUsernameRepository reservedUsernameRepository;
 	private final SessionTerminator sessionTerminator;
 
 	@Override
@@ -59,7 +59,7 @@ public class RBACuserServiceImpl implements RBACuserService
 			throw new OtherExceptions("Username or email is already registered.");
 		}
 
-		if (retiredUsernameRepository.existsById(RetiredUsername.key(request.username())))
+		if (reservedUsernameRepository.existsById(ReservedUsername.key(request.username())))
 		{
 			throw new OtherExceptions("That username is not available.");
 		}
@@ -105,8 +105,8 @@ public class RBACuserServiceImpl implements RBACuserService
 		userRepository.delete(user);
 
 		// Whatever the user created is filed under the name, so nobody else gets it.
-		retiredUsernameRepository.save(new RetiredUsername(user.getUsername()));
-		sessionTerminator.terminate(user.getUsername(), null);
+		reservedUsernameRepository.save(ReservedUsername.forGood(user.getUsername()));
+		sessionTerminator.terminateAfterCommit(user.getUsername(), null);
 
 		return ResponseEntity
 				.ok()

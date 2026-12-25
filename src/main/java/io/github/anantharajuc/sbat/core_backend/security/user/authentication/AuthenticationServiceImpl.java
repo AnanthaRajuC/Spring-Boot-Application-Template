@@ -27,8 +27,8 @@ import io.github.anantharajuc.sbat.core_backend.security.jwt.model.RefreshTokenD
 import io.github.anantharajuc.sbat.core_backend.security.TokenHash;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.service.RefreshTokenService;
 import io.github.anantharajuc.sbat.core_backend.security.user.UserPrincipal;
-import io.github.anantharajuc.sbat.core_backend.security.user.model.RetiredUsername;
-import io.github.anantharajuc.sbat.core_backend.security.user.repository.RetiredUsernameRepository;
+import io.github.anantharajuc.sbat.core_backend.security.user.model.ReservedUsername;
+import io.github.anantharajuc.sbat.core_backend.security.user.repository.ReservedUsernameRepository;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.model.VerificationToken;
@@ -63,9 +63,8 @@ public class AuthenticationServiceImpl implements AuthenticationService
 	private final AuthenticationManager authenticationManager;
 	private final AccountProperties accountProperties;
 	private final String mailBody;
-	private final RetiredUsernameRepository retiredUsernameRepository;
+	private final ReservedUsernameRepository reservedUsernameRepository;
 	private final String baseUrl;
-	private final Cache<String, Boolean> heldUsernames;
 	private final Cache<String, Boolean> notifiedAddresses;
 
 	public AuthenticationServiceImpl(UserRepository userRepository,
@@ -78,7 +77,7 @@ public class AuthenticationServiceImpl implements AuthenticationService
 									 JwtProvider jwtProvider,
 									 @Lazy AuthenticationManager authenticationManager,
 									 AccountProperties accountProperties,
-									 RetiredUsernameRepository retiredUsernameRepository,
+									 ReservedUsernameRepository reservedUsernameRepository,
 									 @Value("${mail.body}") String mailBody,
 									 @Value("${sbat.base-url}") String baseUrl)
 	{
@@ -93,12 +92,8 @@ public class AuthenticationServiceImpl implements AuthenticationService
 		this.authenticationManager = authenticationManager;
 		this.accountProperties = accountProperties;
 		this.mailBody = mailBody;
-		this.retiredUsernameRepository = retiredUsernameRepository;
+		this.reservedUsernameRepository = reservedUsernameRepository;
 		this.baseUrl = baseUrl;
-		this.heldUsernames = Caffeine.newBuilder()
-				.expireAfterWrite(accountProperties.unverifiedRetention())
-				.maximumSize(10_000)
-				.build();
 		this.notifiedAddresses = Caffeine.newBuilder()
 				.expireAfterWrite(accountProperties.emailCooldown())
 				.maximumSize(10_000)
@@ -111,11 +106,8 @@ public class AuthenticationServiceImpl implements AuthenticationService
 	{
 		log.info("-----> AuthenticationServiceImpl signup");
 
-		String name = RetiredUsername.key(userSignup.getUsername());
-
 		if (userRepository.existsByUsernameIgnoreCase(userSignup.getUsername())
-				|| retiredUsernameRepository.existsById(name)
-				|| heldUsernames.getIfPresent(name) != null)
+				|| reservedUsernameRepository.existsById(ReservedUsername.key(userSignup.getUsername())))
 		{
 			throw new OtherExceptions("That username is not available.");
 		}
@@ -123,12 +115,15 @@ public class AuthenticationServiceImpl implements AuthenticationService
 		// Hashed before the e-mail address is looked at, so that both cases take about as long.
 		String password = passwordEncoder.encode(userSignup.getPassword());
 
-		if (userRepository.findFirstByEmailIgnoreCase(userSignup.getEmail()).isPresent())
+		Optional<User> owner = userRepository.findFirstByEmailIgnoreCase(userSignup.getEmail());
+
+		if (owner.isPresent())
 		{
 			// The caller must not learn that the address is registered, its owner is told instead. The username is
 			// held as if the account had been created, otherwise asking for it again would give the answer away.
-			heldUsernames.put(name, Boolean.TRUE);
-			sendAlreadyRegistered(userSignup.getEmail());
+			reservedUsernameRepository.save(ReservedUsername.until(userSignup.getUsername(), unusedAccountExpiry(), addressHash(userSignup.getEmail())));
+			// To the stored address: the database may match one that differs from it, by an accent for example.
+			sendAlreadyRegistered(owner.get().getEmail());
 			return;
 		}
 
@@ -148,6 +143,19 @@ public class AuthenticationServiceImpl implements AuthenticationService
 		userRepository.save(user);
 
 		sendVerification(user);
+	}
+
+	/** When a sign-up made now, and never verified, is removed. */
+	private Instant unusedAccountExpiry()
+	{
+		return Instant.now()
+				.plus(otherServicesImpl.getVerificationTokenValidity(), ChronoUnit.MINUTES)
+				.plus(accountProperties.unverifiedRetention());
+	}
+
+	private static String addressHash(String email)
+	{
+		return TokenHash.of(email.toLowerCase(Locale.ROOT));
 	}
 
 	private void sendAlreadyRegistered(String email)
@@ -170,6 +178,11 @@ public class AuthenticationServiceImpl implements AuthenticationService
 	@Transactional
 	public void resendVerification(String email)
 	{
+		// A held name lasts as long as an account would, which asking for the e-mail again extends.
+		reservedUsernameRepository.findByEmailHash(addressHash(email)).stream()
+				.filter(held -> held.getExpiryDate().isBefore(unusedAccountExpiry().minus(accountProperties.emailCooldown())))
+				.forEach(held -> held.extendTo(unusedAccountExpiry()));
+
 		userRepository.findFirstByEmailIgnoreCase(email)
 				.filter(user -> !user.isEnabled())
 				// Only a sign-up that is waiting has an unverified token. An account disabled for another reason stays so.
@@ -265,7 +278,10 @@ public class AuthenticationServiceImpl implements AuthenticationService
 
 		UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
 
-		return issueTokens(principal.getUser(), refreshTokenServiceImpl.generateRefreshToken(principal.getUsername()));
+		// The version that was checked together with the password, not one read later.
+		int version = principal.getUser().getTokenVersion();
+
+		return issueTokens(principal.getUsername(), version, refreshTokenServiceImpl.generateRefreshToken(principal.getUsername(), version));
 	}
 
 	@Override
@@ -274,22 +290,23 @@ public class AuthenticationServiceImpl implements AuthenticationService
 		// The new access token is issued for the owner of the stored refresh token, never for a client supplied username.
 		RefreshTokenService.Issued refreshToken = refreshTokenServiceImpl.rotateRefreshToken(refreshTokenDTO.getToken(), refreshTokenDTO.getUsername());
 
-		User user = userRepository.findByUsername(refreshToken.username())
+		userRepository.findByUsername(refreshToken.username())
 				.filter(User::isEnabled)
+				.filter(user -> user.getTokenVersion() == refreshToken.tokenVersion())
 				.orElseThrow(() -> new BadCredentialsException("Invalid Refresh Token"));
 
-		return issueTokens(user, refreshToken);
+		return issueTokens(refreshToken.username(), refreshToken.tokenVersion(), refreshToken);
 	}
 
-	private AuthenticationResponse issueTokens(User user, RefreshTokenService.Issued refreshToken)
+	private AuthenticationResponse issueTokens(String username, int tokenVersion, RefreshTokenService.Issued refreshToken)
 	{
-		JwtProvider.IssuedToken accessToken = jwtProvider.generateTokenWithUserName(user.getUsername(), user.getTokenVersion());
+		JwtProvider.IssuedToken accessToken = jwtProvider.generateTokenWithUserName(username, tokenVersion);
 
 		return AuthenticationResponse.builder()
 				.authenticationToken(accessToken.token())
 				.refreshToken(refreshToken.token())
 				.expiresAt(accessToken.expiresAt())
-				.username(user.getUsername())
+				.username(username)
 				.build();
 	}
 }
