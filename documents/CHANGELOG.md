@@ -9,7 +9,7 @@ CHANGELOG
 ================================================================================
 This project is using [Semantic Versioning 2.0.0](http://semver.org/)
 
-## Unreleased
+## 1.2.0 - 2026-12-25
 
 ### Added
  - [Add your own feature](ADD_A_FEATURE.md), a walkthrough from database table to tested endpoint.
