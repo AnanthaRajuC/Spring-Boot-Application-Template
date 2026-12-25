@@ -102,7 +102,7 @@ Flyway creates the tables and seed data from `src/main/resources/data/postgresql
 
 One difference to know about: PostgreSQL compares text case-sensitively, so users have to sign in with their username written exactly as registered. Two accounts whose usernames differ only in capitalisation are still refused.
 
-The tests named `Postgres*` start a real PostgreSQL with [Testcontainers](https://testcontainers.com/). They are skipped when Docker is not available.
+The tests named `MySql*` and `Postgres*` start a real database with [Testcontainers](https://testcontainers.com/). They are skipped when Docker is not available.
 
 ### JWT signing key
 
