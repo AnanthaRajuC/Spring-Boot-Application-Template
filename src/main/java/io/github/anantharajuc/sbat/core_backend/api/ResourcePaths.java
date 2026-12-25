@@ -31,6 +31,7 @@ public class ResourcePaths
 			
 			public static final String SIGNUP        = "/signup";
 			public static final String VERIFICATION  = "/verification/{token}";
+			public static final String RESEND_VERIFICATION = "/verification/resend";
 			public static final String LOGIN         = "/login"; 	
 			public static final String REFRESH_TOKEN = "/refresh/token";
 			public static final String LOGOUT        = "/logout";

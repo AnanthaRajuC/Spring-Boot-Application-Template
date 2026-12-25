@@ -27,6 +27,7 @@ import io.github.anantharajuc.sbat.core_backend.security.jwt.model.VerificationT
 import io.github.anantharajuc.sbat.core_backend.security.jwt.model.VerificationTokenEnum;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.repository.VerificationTokenRepository;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.service.RefreshTokenServiceImpl;
+import io.github.anantharajuc.sbat.core_backend.security.user.password.AccountProperties;
 import io.github.anantharajuc.sbat.core_backend.security.user.model.Role;
 import io.github.anantharajuc.sbat.core_backend.security.user.model.User;
 import io.github.anantharajuc.sbat.core_backend.security.user.model.UserLogin;
@@ -52,6 +53,7 @@ public class AuthenticationServiceImpl implements AuthenticationService
 	private final OtherServicesImpl otherServicesImpl;
 	private final JwtProvider jwtProvider;
 	private final AuthenticationManager authenticationManager;
+	private final AccountProperties accountProperties;
 	private final String mailBody;
 
 	public AuthenticationServiceImpl(UserRepository userRepository,
@@ -63,6 +65,7 @@ public class AuthenticationServiceImpl implements AuthenticationService
 									 OtherServicesImpl otherServicesImpl,
 									 JwtProvider jwtProvider,
 									 @Lazy AuthenticationManager authenticationManager,
+									 AccountProperties accountProperties,
 									 @Value("${mail.body}") String mailBody)
 	{
 		this.userRepository = userRepository;
@@ -74,6 +77,7 @@ public class AuthenticationServiceImpl implements AuthenticationService
 		this.otherServicesImpl = otherServicesImpl;
 		this.jwtProvider = jwtProvider;
 		this.authenticationManager = authenticationManager;
+		this.accountProperties = accountProperties;
 		this.mailBody = mailBody;
 	}
 
@@ -103,6 +107,30 @@ public class AuthenticationServiceImpl implements AuthenticationService
 
 		userRepository.save(user);
 
+		sendVerification(user);
+	}
+
+	/**
+	 * Sends a new verification link to an account that is waiting for one. Callers must answer the same whether or
+	 * not anything was sent, so that they do not reveal which addresses are registered.
+	 */
+	@Transactional
+	public void resendVerification(String email)
+	{
+		userRepository.findFirstByEmailIgnoreCase(email)
+				.filter(user -> !user.isEnabled())
+				// Only a sign-up that is waiting has an unverified token. An account disabled for another reason stays so.
+				.flatMap(user -> verificationTokenRepository.findFirstByUserAndStatus(user, VerificationTokenEnum.UNVERIFIED))
+				.filter(token -> token.getCreatedDate().isBefore(Instant.now().minus(accountProperties.emailCooldown())))
+				.ifPresent(token -> {
+					User user = token.getUser();
+					verificationTokenRepository.delete(token);
+					sendVerification(user);
+				});
+	}
+
+	private void sendVerification(User user)
+	{
 		String token = generateVerificationToken(user);
 
 		mailServiceImpl.sendMail(new Email(otherServicesImpl.getMailSubject(), user.getEmail(), mailBody+token+" This link is valid for the next "+otherServicesImpl.getVerificationTokenValidity().toString()+" minutes.",otherServicesImpl.getMailReplyTo()));
