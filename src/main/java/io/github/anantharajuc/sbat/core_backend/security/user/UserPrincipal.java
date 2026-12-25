@@ -104,4 +104,20 @@ public class UserPrincipal implements UserDetails
 	{
 		return user.isEnabled();
 	}
+
+	/**
+	 * Two sign-ins of the same account are equal. The session registry relies on this to find a user's earlier
+	 * sessions, and so to limit them.
+	 */
+	@Override
+	public boolean equals(Object other)
+	{
+		return this == other || other instanceof UserPrincipal principal && getUsername().equals(principal.getUsername());
+	}
+
+	@Override
+	public int hashCode()
+	{
+		return getUsername().hashCode();
+	}
 }

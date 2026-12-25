@@ -24,12 +24,14 @@ This project is using [Semantic Versioning 2.0.0](http://semver.org/)
  - A password of more than 72 bytes caused a 500 error.
  - An administrator could not delete a user who had signed up.
  - A failed web login showed a missing message key above the form.
+ - The web UI's limit of one session per user had no effect.
 
 ### Upgrade notes
  - **The clean up deletes data:** accounts that were never verified are removed, including old ones already in your database. Set `sbat.account.unverified-retention` to a long duration to keep them.
  - Migration `V0_0_11` adds the table `sbat_auth_password_reset_token`. If you added a migration with that number, renumber yours.
  - Passwords now have a limit of 72 bytes instead of 100 characters.
  - Set up SMTP and `BASE_URL` to use password reset.
+ - Signing in to the web UI now ends the same user's earlier session, on another browser or device. The API is not affected.
 
 ## 1.2.0 - 2026-12-25
 

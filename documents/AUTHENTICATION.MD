@@ -19,7 +19,7 @@ There are two separate security setups:
 | | Web UI (`/sbat/**` and the rest) | REST API (`/api/**`, `/rbac/**`, `/actuator/**`) |
 |---|---|---|
 | Login | Form login at `/sbat/login`, optional "remember me" (21 days) | `POST /api/v1/auth/login` returns a JWT, or HTTP Basic |
-| State | HTTP session (10 minute timeout, one session per user) | Stateless: send `Authorization: Bearer <token>` on every request |
+| State | HTTP session (10 minute timeout, one session per user: a new sign-in ends the earlier one) | Stateless: send `Authorization: Bearer <token>` on every request |
 | CSRF protection | Enabled, Thymeleaf forms include the token automatically | Not needed: requests are authenticated by a header, not a cookie |
 | Failure response | Redirect to the login page, or the `/403` page | `401 Unauthorized` / `403 Forbidden` |
 

@@ -169,8 +169,10 @@ public class ApplicationSecurityConfiguration
 				.permitAll())
 			.exceptionHandling(exceptions -> exceptions.accessDeniedPage("/403"))
 			.sessionManagement(session -> session
+				// A new sign-in ends the earlier one.
 				.maximumSessions(1)
-				.sessionRegistry(sessionRegistry()));
+				.sessionRegistry(sessionRegistry())
+				.expiredUrl("/sbat/login?expired"));
 
 		return http.build();
 	}

@@ -2,7 +2,6 @@ package io.github.anantharajuc.sbat;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.never;
@@ -10,6 +9,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -154,24 +154,52 @@ class PasswordTests
 	}
 
 	@Test
-	void changingThePasswordOnTheProfilePageEndsTheOtherSessions() throws Exception
+	void theProfilePageChangesThePasswordAndKeepsTheSession() throws Exception
 	{
 		String username = activeUser();
-		MockHttpSession other = webLogin(username);
-		MockHttpSession current = webLogin(username);
-		mockMvc.perform(get("/sbat/profile").session(other)).andExpect(content().string(containsString(username + "@example.com")));
+		MockHttpSession session = webLogin(username);
 
-		mockMvc.perform(post("/sbat/profile/password").session(current).with(csrf())
+		mockMvc.perform(post("/sbat/profile/password").session(session).with(csrf())
 				.param("currentPassword", "wrong-password").param("newPassword", NEW).param("confirmation", NEW))
 			.andExpect(redirectedUrl("/sbat/profile?passwordProblem=password.error.current"));
-		mockMvc.perform(post("/sbat/profile/password").session(current).with(csrf())
+		mockMvc.perform(post("/sbat/profile/password").session(session).with(csrf())
 				.param("currentPassword", OLD).param("newPassword", NEW).param("confirmation", NEW))
 			.andExpect(redirectedUrl("/sbat/profile?passwordChanged"));
 
-		mockMvc.perform(get("/sbat/profile").session(current).param("passwordChanged", ""))
+		mockMvc.perform(get("/sbat/profile").session(session).param("passwordChanged", ""))
 			.andExpect(content().string(containsString("Your password was changed.")));
-		mockMvc.perform(get("/sbat/profile").session(other))
-			.andExpect(content().string(not(containsString(username + "@example.com"))));
+	}
+
+	@Test
+	void aPasswordResetEndsTheOpenWebSession() throws Exception
+	{
+		String username = activeUser();
+		MockHttpSession session = webLogin(username);
+		mockMvc.perform(get("/sbat/profile").session(session)).andExpect(content().string(containsString(username + "@example.com")));
+		clearInvocations(emailService);
+		forgot(username + "@example.com").andExpect(status().isOk());
+
+		reset(mailedResetToken(username), NEW).andExpect(status().isOk());
+
+		mockMvc.perform(get("/sbat/profile").session(session)).andExpect(redirectedUrl("/sbat/login?expired"));
+	}
+
+	@Test
+	void aNewSignInEndsTheEarlierOneOfTheSameUserOnly() throws Exception
+	{
+		String username = activeUser();
+		MockHttpSession someoneElse = webLogin(activeUser());
+		MockHttpSession first = webLogin(username);
+		MockHttpSession second = webLogin(username);
+
+		mockMvc.perform(get("/sbat/profile").session(first)).andExpect(redirectedUrl("/sbat/login?expired"));
+		mockMvc.perform(get("/sbat/login").param("expired", "")).andExpect(content().string(containsString("You were signed out")));
+		mockMvc.perform(get("/sbat/profile").session(someoneElse)).andExpect(status().isOk());
+
+		// API calls have no session, so they end none.
+		mockMvc.perform(get("/api/v1/persons").with(httpBasic(username, OLD)).header("X-api-key", "FX001-test")).andExpect(status().isOk());
+		apiLogin(username, OLD).andExpect(status().isOk());
+		mockMvc.perform(get("/sbat/profile").session(second)).andExpect(content().string(containsString(username + "@example.com")));
 	}
 
 	// ---------------------------------------------------------------------------------------------------- Helpers
