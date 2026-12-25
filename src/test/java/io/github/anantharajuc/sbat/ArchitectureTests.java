@@ -25,7 +25,8 @@ class ArchitectureTests
 		try (Stream<Path> paths = Files.walk(core))
 		{
 			List<Path> dependent = paths.filter(path -> path.toString().endsWith(".java"))
-					.filter(path -> read(path).contains(".sbat.example."))
+					// Built from this package, so that it still holds after the project is renamed.
+					.filter(path -> read(path).contains(getClass().getPackageName() + ".example."))
 					.toList();
 
 			assertThat(dependent).isEmpty();

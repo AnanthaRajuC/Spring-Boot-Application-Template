@@ -56,11 +56,25 @@ services:
       BASE_URL: ${BASE_URL:-http://localhost:8080}
       # Web front ends on other addresses that may call the API, comma separated.
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      # Behind a reverse proxy set this to native or framework, otherwise all visitors share the proxy's address and
+      # one of them failing to sign in can block the others.
+      FORWARD_HEADERS_STRATEGY: ${FORWARD_HEADERS_STRATEGY:-none}
+      # The database is only reachable inside the Compose network (the PostgreSQL image has TLS off).
+      # For a database elsewhere, use a verifying mode, see documents/DEPLOYMENT.md.
+      DB_SSL_MODE: ${DB_SSL_MODE:-disable}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD, at least 12 characters}
       # Plain HTTP on localhost; set to true behind TLS.
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
     volumes:
       - ./secrets/jwt.p12:/run/secrets/jwt.p12:ro
+    # Least privilege: nothing but /tmp is writable, and no extra rights can be gained.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       db:
         condition: service_healthy

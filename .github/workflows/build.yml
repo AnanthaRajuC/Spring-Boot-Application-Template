@@ -4,6 +4,9 @@ on:
   push:
     branches: [master]
   pull_request:
+  # Weekly, because new vulnerabilities turn up in code that has not changed.
+  schedule:
+    - cron: "17 4 * * 1"
 
 permissions:
   contents: read
@@ -27,6 +30,21 @@ jobs:
       - name: Check that no test was skipped
         run: "! grep -l 'skipped=\"[1-9]' target/surefire-reports/*.xml"
 
+      - name: Upload software bill of materials
+        uses: actions/upload-artifact@v5
+        with:
+          name: sbom
+          path: target/classes/META-INF/sbom/application.cdx.json
+
+      # A critical finding with a fix available fails the build, the rest are listed in the log.
+      - name: Scan dependencies for vulnerabilities
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          sbom: target/classes/META-INF/sbom/application.cdx.json
+          severity-cutoff: critical
+          only-fixed: true
+          output-format: table
+
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v5
@@ -40,4 +58,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Build image
-        run: docker build -t spring-boot-application-template:ci .
+        run: docker build --pull -t spring-boot-application-template:ci .
+
+      - name: Scan image for vulnerabilities
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: spring-boot-application-template:ci
+          severity-cutoff: critical
+          only-fixed: true
+          output-format: table

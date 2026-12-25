@@ -7,7 +7,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.1</version>
+		<version>4.1.4</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 
@@ -47,9 +47,6 @@
 
 	<properties>
 		<java.version>21</java.version>
-
-		<!--  Newer than the version Spring Boot manages, which has known vulnerabilities. Remove once Spring Boot catches up.  -->
-		<postgresql.version>42.7.15</postgresql.version>
 
 		<!--  Dependencies versions properties  -->
 		<bootstrap.version>5.3.8</bootstrap.version>
@@ -279,6 +276,11 @@
 						</exclude>
 					</excludes>
 				</configuration>
+			</plugin>
+			<!-- Software bill of materials, inside the jar at META-INF/sbom/application.cdx.json -->
+			<plugin>
+				<groupId>org.cyclonedx</groupId>
+				<artifactId>cyclonedx-maven-plugin</artifactId>
 			</plugin>
 			<!-- Test coverage report: target/site/jacoco/index.html -->
 			<plugin>
