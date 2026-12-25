@@ -1,6 +1,7 @@
 package io.github.anantharajuc.sbat;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -309,7 +310,11 @@ class TestSBtemplateApplication
 	{
 		mockMvc.perform(post("/api/v1/auth/signup").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"username\":\"x\",\"email\":\"not-an-email\",\"password\":\"short\"}"))
-			.andExpect(status().isBadRequest());
+			.andExpect(status().isBadRequest())
+			// Each invalid field is named, without repeating what was sent.
+			.andExpect(jsonPath("$.errors[*].field").value(contains("email", "password", "username")))
+			.andExpect(jsonPath("$.errors[0].message").isNotEmpty())
+			.andExpect(content().string(not(containsString("short\""))));
 
 		mockMvc.perform(post("/api/v1/auth/signup").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"username\":\"johndoe\",\"email\":\"someone@example.com\",\"password\":\"long-enough-password\"}"))

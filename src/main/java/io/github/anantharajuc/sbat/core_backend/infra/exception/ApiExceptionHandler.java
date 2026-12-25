@@ -1,14 +1,23 @@
 package io.github.anantharajuc.sbat.core_backend.infra.exception;
 
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+
 import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import lombok.extern.log4j.Log4j2;
@@ -21,6 +30,26 @@ import lombok.extern.log4j.Log4j2;
 @RestControllerAdvice(annotations=RestController.class)
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler
 {
+	/** A field that failed validation. The rejected value is left out, it may be a password. */
+	record InvalidField(String field, String message)
+	{
+	}
+
+	@Override
+	protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException exception, HttpHeaders headers,
+			HttpStatusCode status, WebRequest request)
+	{
+		List<InvalidField> errors = exception.getBindingResult().getFieldErrors().stream()
+				.map(error -> new InvalidField(error.getField(), Objects.requireNonNullElse(error.getDefaultMessage(), "is invalid")))
+				.sorted(Comparator.comparing(InvalidField::field).thenComparing(InvalidField::message))
+				.toList();
+
+		ProblemDetail problem = exception.getBody();
+		problem.setProperty("errors", errors);
+
+		return handleExceptionInternal(exception, problem, headers, status, request);
+	}
+
 	@ExceptionHandler(AuthenticationException.class)
 	public ProblemDetail handleAuthentication(AuthenticationException exception)
 	{
