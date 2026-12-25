@@ -248,6 +248,10 @@ gradle-app.setting
 **/build/
 
 # End of https://www.toptal.com/developers/gitignore/api/maven,java,gradle,intellij,visualstudiocode,netbeans,eclipse
+### IDE project files ###
+.project
+.classpath
+
 ### Local secrets and runtime files ###
 .env
 logs/

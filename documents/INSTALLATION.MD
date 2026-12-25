@@ -59,9 +59,9 @@ Fill the login form as follows and click on **Connect**:
 * 	User Name: **sa**
 * 	Password: *(empty)*
 
-<img src="images\h2db\h2-console-login.PNG"/>
+<img src="images/h2db/h2-console-login.PNG"/>
 
-<img src="images\h2db\h2-console-main-view.PNG"/>
+<img src="images/h2db/h2-console-main-view.PNG"/>
 
 #### Running the application with Docker
 

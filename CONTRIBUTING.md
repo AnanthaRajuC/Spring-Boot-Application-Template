@@ -1,92 +1,35 @@
 # Contributing
 
-When contributing to this repository, please first discuss the change you wish to make via issue,
-email, or any other method with the owners of this repository before making a change. 
+Thank you for helping. Bug reports, fixes, documentation and small features are all welcome, and so is telling us where
+you got stuck while using the template.
 
-Please note we have a code of conduct, please follow it in all your interactions with the project.
+## Where to start
 
-## Pull Request Process
+* Issues labelled [good first issue](https://github.com/AnanthaRajuC/Spring-Boot-Application-Template/labels/good%20first%20issue) are small and self-contained.
+* For anything bigger, open an issue first, so that we can agree on the approach before you write it.
 
-1. Ensure any install or build dependencies are removed before the end of the layer when doing a 
-   build.
-2. Update the README.md with details of changes to the interface, this includes new environment 
-   variables, exposed ports, useful file locations and container parameters.
-3. Increase the version numbers in any examples files and the README.md to the new version that this
-   Pull Request would represent. The versioning scheme we use is [SemVer](http://semver.org/).
-4. You may merge the Pull Request in once you have the sign-off of two other developers, or if you 
-   do not have permission to do that, you may request the second reviewer to merge it for you.
+This is a template that people copy and then own. A change that most of them would have to delete is unlikely to be
+accepted, however good it is.
 
-## Code of Conduct
+## Working on the code
 
-### Our Pledge
+You need Java 21, or the [dev container](.devcontainer/devcontainer.json).
 
-In the interest of fostering an open and welcoming environment, we as
-contributors and maintainers pledge to making participation in our project and
-our community a harassment-free experience for everyone, regardless of age, body
-size, disability, ethnicity, gender identity and expression, level of experience,
-nationality, personal appearance, race, religion, or sexual identity and
-orientation.
+```bash
+./mvnw spring-boot:run   # http://localhost:8080
+./mvnw verify            # all tests and the coverage report
+```
 
-### Our Standards
+[Architecture](documents/ARCHITECTURE.md) explains the layout. The
+[person example](src/main/java/io/github/anantharajuc/sbat/example/person/) shows the style to follow.
 
-Examples of behavior that contributes to creating a positive environment
-include:
+## Pull requests
 
-* Using welcoming and inclusive language
-* Being respectful of differing viewpoints and experiences
-* Gracefully accepting constructive criticism
-* Focusing on what is best for the community
-* Showing empathy towards other community members
+1. Fork the repository and branch from `master`.
+2. Add a test for the behaviour you change.
+3. Update the documentation and [changelog](documents/CHANGELOG.md) when users will notice the change.
+4. Never edit a database migration that is already on `master`, add a new one. Add it for both H2 and MySQL.
+5. Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) messages, such as `fix:`, `feat:` or `docs:`.
 
-Examples of unacceptable behavior by participants include:
-
-* The use of sexualized language or imagery and unwelcome sexual attention or
-advances
-* Trolling, insulting/derogatory comments, and personal or political attacks
-* Public or private harassment
-* Publishing others' private information, such as a physical or electronic
-  address, without explicit permission
-* Other conduct which could reasonably be considered inappropriate in a
-  professional setting
-
-### Our Responsibilities
-
-Project maintainers are responsible for clarifying the standards of acceptable
-behavior and are expected to take appropriate and fair corrective action in
-response to any instances of unacceptable behavior.
-
-Project maintainers have the right and responsibility to remove, edit, or
-reject comments, commits, code, wiki edits, issues, and other contributions
-that are not aligned to this Code of Conduct, or to ban temporarily or
-permanently any contributor for other behaviors that they deem inappropriate,
-threatening, offensive, or harmful.
-
-### Scope
-
-This Code of Conduct applies both within project spaces and in public spaces
-when an individual is representing the project or its community. Examples of
-representing a project or community include using an official project e-mail
-address, posting via an official social media account, or acting as an appointed
-representative at an online or offline event. Representation of a project may be
-further defined and clarified by project maintainers.
-
-### Enforcement
-
-Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported by contacting the project team at [INSERT EMAIL ADDRESS]. All
-complaints will be reviewed and investigated and will result in a response that
-is deemed necessary and appropriate to the circumstances. The project team is
-obligated to maintain confidentiality with regard to the reporter of an incident.
-Further details of specific enforcement policies may be posted separately.
-
-Project maintainers who do not follow or enforce the Code of Conduct in good
-faith may face temporary or permanent repercussions as determined by other
-members of the project's leadership.
-
-### Attribution
-
-This Code of Conduct is adapted from the [Contributor Covenant][homepage], version 1.4,
-available at [http://contributor-covenant.org/version/1/4][version]
-
-[homepage]: http://contributor-covenant.org
-[version]: http://contributor-covenant.org/version/1/4/
+Please follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately by e-mail to
+arcswdev@gmail.com, not in a public issue.
