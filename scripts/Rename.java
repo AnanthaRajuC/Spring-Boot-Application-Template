@@ -21,8 +21,8 @@ import java.util.stream.Stream;
  * </pre>
  *
  * It renames the Java package and application class, the Maven coordinates, the jar, image and application names and
- * the titles, removes the template author's metadata and then deletes itself. It leaves the licence, the documentation,
- * the database migrations and links to the template alone.
+ * the titles, removes the template author's metadata and then deletes itself. It leaves the licence, the database
+ * migrations, links to the template and the documentation alone, except the guide to adding a feature.
  */
 public class Rename
 {
@@ -37,7 +37,9 @@ public class Rename
 
 	private static final List<String> ROOT_FILES =
 			List.of("pom.xml", "Dockerfile", "docker-compose.yml", "docker-compose.postgres.yml", "compose.local.yml",
-			"compose.local.postgres.yml", ".env.example");
+			"compose.local.postgres.yml", ".env.example",
+			// Its code is meant to be copied, so it has to use the new package.
+			"documents/ADD_A_FEATURE.md");
 
 	public static void main(String[] args) throws IOException
 	{

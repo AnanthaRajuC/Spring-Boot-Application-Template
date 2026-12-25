@@ -4,7 +4,7 @@ This walkthrough adds a small catalogue of books: a database table, permissions,
 
 The [person example](../src/main/java/io/github/anantharajuc/sbat/example/person/) is the fuller version of the same pattern. Look there for updates, record ownership, caching, HATEOAS links and web pages.
 
-Paths below use the package `io.github.anantharajuc.sbat`. Use your own if you have renamed the template.
+Paths and code below use the application's base package, `io.github.anantharajuc.sbat`.
 
 ### 1. Create the table
 
