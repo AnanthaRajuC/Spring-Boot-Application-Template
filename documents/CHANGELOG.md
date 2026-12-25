@@ -9,11 +9,12 @@ CHANGELOG
 ================================================================================
 This project is using [Semantic Versioning 2.0.0](http://semver.org/)
 
-## Unreleased
+## 1.1.0 - 2026-12-25
 
 ### PostgreSQL support
  - PostgreSQL works alongside MySQL: add the `postgres` profile after `dev`, `qa`, `staging` or `production`, for example `production,postgres`.
  - `compose.local.postgres.yml` to try it, `docker-compose.postgres.yml` to deploy it.
+ - PostgreSQL driver 42.7.15, newer than the version Spring Boot 4.1.1 manages, which has known vulnerabilities.
  - Flyway migrations for PostgreSQL. A new migration now has to be written for H2, MySQL and PostgreSQL.
  - Integration tests against a real PostgreSQL with Testcontainers, skipped when Docker is not available.
  - PostgreSQL compares text case-sensitively: users sign in with their username written as registered.
