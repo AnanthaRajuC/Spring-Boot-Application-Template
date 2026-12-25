@@ -1,6 +1,7 @@
 package io.github.anantharajuc.sbat;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
@@ -8,6 +9,7 @@ import static org.springframework.security.test.web.servlet.response.SecurityMoc
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -64,6 +66,12 @@ class TestSBtemplateApplication
 		mockMvc.perform(get("/sbat/login")).andExpect(status().isOk());
 		mockMvc.perform(get("/webjars/bootstrap/css/bootstrap.min.css")).andExpect(status().isOk());
 		mockMvc.perform(get("/")).andExpect(redirectedUrl("/sbat/index"));
+	}
+
+	@Test
+	void loginPageSuggestsADemoAccountInTheLocalProfile() throws Exception
+	{
+		mockMvc.perform(get("/sbat/login")).andExpect(content().string(containsString("value=\"Admin1\"")));
 	}
 
 	@Test
@@ -166,7 +174,7 @@ class TestSBtemplateApplication
 	{
 		String token = JsonPath.read(login("Admin1", PASSWORD), "$.authenticationToken");
 
-		for (String path : new String[] {"/api/v1/person", "/api/v1/management/person"})
+		for (String path : new String[] {"/api/v1/persons", "/api/v1/persons/1"})
 		{
 			mockMvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
 				.andExpect(status().isBadRequest());
@@ -185,11 +193,11 @@ class TestSBtemplateApplication
 
 		for (int i = 0; i < 25; i++)
 		{
-			mockMvc.perform(get("/api/v1/management/person/id/1").header(HttpHeaders.AUTHORIZATION, "Bearer " + token).header("X-api-key", apiKey))
+			mockMvc.perform(get("/api/v1/persons/1").header(HttpHeaders.AUTHORIZATION, "Bearer " + token).header("X-api-key", apiKey))
 				.andExpect(status().isOk());
 		}
 
-		mockMvc.perform(get("/api/v1/management/person/id/1").header(HttpHeaders.AUTHORIZATION, "Bearer " + token).header("X-api-key", apiKey))
+		mockMvc.perform(get("/api/v1/persons/1").header(HttpHeaders.AUTHORIZATION, "Bearer " + token).header("X-api-key", apiKey))
 			.andExpect(status().isTooManyRequests())
 			.andExpect(header().exists("X-Rate-Limit-Retry-After-Seconds"));
 	}

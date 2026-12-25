@@ -1,5 +1,6 @@
 package io.github.anantharajuc.sbat.core_backend.infra.exception;
 
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -44,6 +45,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler
 		log.info("Data integrity violation: {}", exception.getMostSpecificCause().getMessage());
 
 		return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "The request conflicts with existing data.");
+	}
+
+	/** A {@code sort} parameter naming a property that does not exist. */
+	@ExceptionHandler(PropertyReferenceException.class)
+	public ProblemDetail handleUnknownProperty(PropertyReferenceException exception)
+	{
+		return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Unknown property: " + exception.getPropertyName());
 	}
 
 	@ExceptionHandler(OtherExceptions.class)

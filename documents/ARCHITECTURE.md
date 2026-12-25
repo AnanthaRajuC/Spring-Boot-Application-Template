@@ -83,9 +83,7 @@ Configuration is read from `application.properties` and the active profile's fil
 │   │   │       │   ├── service                          Application settings, Postman Echo sample client
 │   │   │       │   ├── user                             "Current user" API
 │   │   │       │   └── util                             Site branding properties
-│   │   │       ├── example.crm
-│   │   │       │   ├── admin.controllers                Person management API (ADMIN, ADMINTRAINEE)
-│   │   │       │   └── user                             Person API, model, DTOs, services, repository
+│   │   │       ├── example.person                   Sample feature: API, pages, service, entities, request and response types
 │   │   │       └── web
 │   │   │           ├── controllers                      Web UI pages, sample form, hello endpoints
 │   │   │           └── domain.frontend                  Form backing objects

@@ -69,15 +69,35 @@ Features include but not limited to:
 
 ## Quick start
 
-Requirements: **Java 21**. Maven is provided through the wrapper.
+### 1. Make it yours
+
+Click **Use this template** on GitHub (or clone the repository), then give the project your own names:
+
+```bash
+java scripts/Rename.java --package com.acme.shop --name shop-service   # optional: --title "Shop Service" --group com.acme
+```
+
+This renames the Java package, application class, Maven coordinates, jar and image names and titles, then removes itself. Run it once, before you start changing things. It lists what it leaves for you to decide, such as the licence and the pages that still link here.
+
+### 2. Run it
+
+With **Java 21** (Maven is provided through the wrapper):
 
 ```bash
 ./mvnw spring-boot:run        # http://localhost:8080 , in-memory H2 database (default "test" profile)
 ./mvnw verify                 # tests + coverage report in target/site/jacoco/index.html
 ```
 
+With only **Docker**, against a real MySQL:
+
+```bash
+docker compose -f compose.local.yml up --build   # http://localhost:8080 , reachable from this machine only
+```
+
+With **neither**, open the repository in a [dev container](.devcontainer/devcontainer.json) (VS Code Dev Containers or GitHub Codespaces) and run `./mvnw spring-boot:run` there.
+
 Seeded users (password `password`): `Admin1`, `Admin2` (ROLE_ADMIN), `AdminTrainee1`, `AdminTrainee2` (ROLE_ADMINTRAINEE), `johndoe`, `janedoe` (ROLE_PERSON).
-Change or remove them before exposing an instance.
+They work only in the local `test` (default) and `dev` profiles. Everywhere else they are disabled at startup. To get an administrator there, set `ADMIN_PASSWORD` (see [Configuration](#configuration)).
 
 | What | Where |
 |------|-------|
@@ -95,7 +115,7 @@ curl -s -X POST localhost:8080/api/v1/auth/login -H 'Content-Type: application/j
      -d '{"username":"Admin1","password":"password"}'
 
 # 2. Call the API with the access token (the person APIs are also rate limited per X-api-key)
-curl -s localhost:8080/api/v1/person -H "Authorization: Bearer $ACCESS_TOKEN" -H 'X-api-key: FX001-demo'
+curl -s localhost:8080/api/v1/persons -H "Authorization: Bearer $ACCESS_TOKEN" -H 'X-api-key: FX001-demo'
 
 # 3. Exchange the refresh token for a new pair; the old refresh token stops working
 curl -s -X POST localhost:8080/api/v1/auth/refresh/token -H 'Content-Type: application/json' \
@@ -114,6 +134,7 @@ variables, or from a git-ignored `.env` file (see [`.env.example`](.env.example)
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | MySQL connection |
 | `JWT_KEY_STORE`, `JWT_KEY_STORE_PASSWORD`, `JWT_KEY_ALIAS` | RSA key used to sign access tokens. **Required in production**: without it a throw-away key is generated at startup and tokens stop working on restart |
 | `REMEMBER_ME_KEY` | Secret for remember-me cookies, random per start when unset |
+| `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `ADMIN_EMAIL` | Administrator created at startup if it does not exist yet. Password of at least 12 characters; username defaults to `admin` |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP server for sign-up verification e-mails |
 | `BASE_URL` | Public URL used in verification links |
 | `FORWARD_HEADERS_STRATEGY` | Set to `native` or `framework` when running behind a reverse proxy |
@@ -130,8 +151,11 @@ keytool -genkeypair -alias sbat -keyalg RSA -keysize 2048 -validity 3650 \
 
 ### Docker
 
+To try the application, use `compose.local.yml` as in [Quick start](#quick-start). To deploy it, `docker-compose.yml` runs the production profile and needs your own secrets, plus the key store described above:
+
 ```bash
 export DB_PASSWORD=... DB_ROOT_PASSWORD=... JWT_KEY_STORE_PASSWORD=... REMEMBER_ME_KEY=$(openssl rand -base64 32)
+export ADMIN_PASSWORD=...   # at least 12 characters, log in as "admin"
 docker compose up --build     # MySQL 8.4 + the application in the production profile
 ```
 

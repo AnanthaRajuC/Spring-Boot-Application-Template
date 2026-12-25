@@ -1,0 +1,45 @@
+# Try the application on your own machine, with MySQL and nothing to set up first:
+#
+#   docker compose -f compose.local.yml up --build
+#
+# NOT FOR SERVERS. It runs the dev profile, where the demo accounts (password "password") work, and its database
+# passwords are public. The application is therefore only reachable from this machine. To deploy, use
+# docker-compose.yml, which requires your own secrets.
+
+# A project of its own, so that it never shares a database volume with docker-compose.yml.
+name: spring-boot-application-template-local
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: sbat
+      MYSQL_USER: sbat
+      MYSQL_PASSWORD: local-only
+      MYSQL_ROOT_PASSWORD: local-only
+    volumes:
+      - local-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-plocal-only"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    image: spring-boot-application-template:local
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_HOST: db
+      DB_DATABASE: sbat
+      DB_USERNAME: sbat
+      DB_PASSWORD: local-only
+      BASE_URL: http://localhost:${APP_PORT:-8080}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  local-data:

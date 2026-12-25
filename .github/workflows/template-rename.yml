@@ -1,0 +1,33 @@
+# Checks that a project renamed with scripts/Rename.java still builds. The script removes this workflow.
+name: Template rename
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Rename the project
+        run: java scripts/Rename.java --package com.example.demo --name demo-service
+
+      - name: Build and test the renamed project
+        run: ./mvnw -B verify
+
+      - name: Check the Compose files of the renamed project
+        run: |
+          docker compose -f compose.local.yml config --quiet
+          DB_PASSWORD=x DB_ROOT_PASSWORD=x JWT_KEY_STORE_PASSWORD=x REMEMBER_ME_KEY=x ADMIN_PASSWORD=x docker compose config --quiet

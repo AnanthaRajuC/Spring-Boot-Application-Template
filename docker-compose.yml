@@ -1,7 +1,7 @@
 # Docker compose file reference (https://docs.docker.com/compose/compose-file/)
 #
 # Usage:
-#   export DB_PASSWORD=... DB_ROOT_PASSWORD=... JWT_KEY_STORE_PASSWORD=... REMEMBER_ME_KEY=...
+#   export DB_PASSWORD=... DB_ROOT_PASSWORD=... JWT_KEY_STORE_PASSWORD=... REMEMBER_ME_KEY=... ADMIN_PASSWORD=...
 #   docker compose up --build
 #
 # The JWT signing key store is mounted from ./secrets/jwt.p12, see README for how to create it.
@@ -45,6 +45,10 @@ services:
       JWT_KEY_STORE_PASSWORD: ${JWT_KEY_STORE_PASSWORD:?set JWT_KEY_STORE_PASSWORD}
       JWT_KEY_ALIAS: ${JWT_KEY_ALIAS:-sbat}
       REMEMBER_ME_KEY: ${REMEMBER_ME_KEY:?set REMEMBER_ME_KEY}
+      # Administrator created on first start. The demo accounts are disabled in this profile.
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@localhost}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD, at least 12 characters}
       # Plain HTTP on localhost; set to true behind TLS.
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
     volumes:

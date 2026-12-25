@@ -29,7 +29,7 @@
     <p>A monolithic Spring Boot application that serves a server-rendered web UI (Thymeleaf) and a REST API from the same process and database.</p>
     <ul>
       <li><code>core_backend</code>: reusable building blocks (security, persistence base classes, API utilities, e-mail, configuration). Keep it when you start your own project.</li>
-      <li><code>example</code>: a sample domain (persons with addresses) showing controllers, services, repositories, DTOs, HATEOAS, caching and role based access.</li>
+      <li><code>example</code>: a sample domain (persons with addresses) showing controllers, a service, a repository, request and response types, HATEOAS, caching and record ownership.</li>
       <li><code>web</code>: controllers of the web UI pages.</li>
     </ul>
 
@@ -55,7 +55,7 @@
 │   ├── service                  Application settings, Postman Echo sample client
 │   ├── user                     "Current user" API
 │   └── util                     Site branding properties
-├── example.crm                  Sample person domain (user and admin APIs)
+├── example.person               Sample feature: persons with addresses
 └── web                          Web UI controllers and form objects</code></pre>
 
     <h3 id="resources">Resources</h3>

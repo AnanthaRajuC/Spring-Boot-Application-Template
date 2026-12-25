@@ -62,11 +62,11 @@
 										<form id="loginForm" th:action="@{/sbat/login}" method="post">										
 											<div class="mb-3">
 												<label for="username" th:text="#{login.username.text}" />
-												<input type="text" id="username" name="sbat-username" class="form-control" value="Admin1" required="" autofocus="" /> 
+												<input type="text" id="username" name="sbat-username" class="form-control" th:value="${demoUsersEnabled} ? 'Admin1' : ''" required="" autofocus="" /> 
 											</div>
 											<div class="mb-3">
 												<label for="password" th:text="#{login.password.text}" />
-												<input type="password" id="show_hide_password" name="sbat-password" value="password" class="form-control" /> 
+												<input type="password" id="show_hide_password" name="sbat-password" th:value="${demoUsersEnabled} ? 'password' : ''" class="form-control" /> 
 											</div>
 											
 											<!-- Checkbox -->

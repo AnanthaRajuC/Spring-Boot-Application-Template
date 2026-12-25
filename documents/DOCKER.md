@@ -29,6 +29,14 @@ docker build -t spring-boot-application-template .
 
 As an alternative without a Dockerfile, Spring Boot can build an OCI image with Cloud Native Buildpacks: `./mvnw spring-boot:build-image`.
 
+## Trying the application locally
+
+```shell
+docker compose -f compose.local.yml up --build
+```
+
+[compose.local.yml](../compose.local.yml) starts MySQL and the application in the `dev` profile, with nothing to set up first. The demo accounts work and the database passwords are public, so it listens on `127.0.0.1` only. **Do not use it on a server.** Set `APP_PORT` if port 8080 is taken. `docker compose -f compose.local.yml down -v` removes it, data included.
+
 ## Running the application with Docker Compose
 
 [docker-compose.yml](../docker-compose.yml) starts **MySQL 8.4** and the application in the **`production`** profile. The application waits until the database passes its health check.
@@ -42,6 +50,7 @@ As an alternative without a Dockerfile, Spring Boot can build an OCI image with 
 	export DB_ROOT_PASSWORD=...       # MySQL root password
 	export JWT_KEY_STORE_PASSWORD=... # password chosen when creating secrets/jwt.p12
 	export REMEMBER_ME_KEY=$(openssl rand -base64 32)
+	export ADMIN_PASSWORD=...         # at least 12 characters, for the "admin" account
 	```
 
 	They can also be placed in a `.env` file next to `docker-compose.yml`, which Compose reads automatically.
@@ -85,7 +94,7 @@ docker run -d --name sbat-db --network sbat \
 docker run -d --name sbat-app --network sbat -p 8080:8080 \
   -e SPRING_PROFILES_ACTIVE=production \
   -e DB_HOST=sbat-db -e DB_DATABASE=sbat -e DB_USERNAME=sbat -e DB_PASSWORD=change-me \
-  -e JWT_KEY_STORE=file:/run/secrets/jwt.p12 -e JWT_KEY_STORE_PASSWORD=... -e REMEMBER_ME_KEY=... \
+  -e JWT_KEY_STORE=file:/run/secrets/jwt.p12 -e JWT_KEY_STORE_PASSWORD=... -e REMEMBER_ME_KEY=... -e ADMIN_PASSWORD=... \
   -e SESSION_COOKIE_SECURE=false \
   -v "$PWD/secrets/jwt.p12:/run/secrets/jwt.p12:ro" \
   spring-boot-application-template

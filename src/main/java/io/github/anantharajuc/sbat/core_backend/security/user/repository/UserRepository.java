@@ -5,6 +5,8 @@ import java.util.Optional;
 import jakarta.validation.constraints.NotBlank;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import io.github.anantharajuc.sbat.core_backend.security.user.model.User;
@@ -26,4 +28,8 @@ public interface UserRepository extends JpaRepository<User, Long>
 	Optional<User> findByUsername(@NotBlank String username);
 
 	boolean existsByUsernameOrEmail(String username, String email);
+
+	/** Whether at least one user with the given role is able to log in. */
+	@Query("select count(u) > 0 from User u join u.roles r where r.name = :roleName and u.isEnabled = true")
+	boolean existsEnabledUserWithRole(@Param("roleName") String roleName);
 }
