@@ -8,8 +8,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cache.annotation.CacheConfig;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.web.PagedResourcesAssembler;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
@@ -43,7 +41,6 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
  */
 @RestController
 @RequestMapping(value=ResourcePaths.Person.V1.ROOT)
-@CacheConfig(cacheNames={"person"})
 @Tag(name="Person Query")
 public class PersonQueryController 
 {
@@ -72,7 +69,6 @@ public class PersonQueryController
 	 * 
 	 * 200 - OK: Everything worked as expected.
 	 */
-	@Cacheable()
 	@GetMapping()	
 	@ResponseStatus(HttpStatus.OK)
 	@PreAuthorize("hasAnyRole('ADMIN','PERSON') and hasAuthority('PERSON_READ')")

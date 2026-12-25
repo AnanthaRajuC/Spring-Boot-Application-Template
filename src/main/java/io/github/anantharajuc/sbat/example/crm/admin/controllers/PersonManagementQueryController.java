@@ -6,8 +6,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cache.annotation.CacheConfig;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -29,13 +27,11 @@ import io.github.anantharajuc.sbat.example.crm.user.services.PersonQueryService;
  */
 @RestController
 @RequestMapping(value=ResourcePaths.PersonManagement.V1.ROOT)
-@CacheConfig(cacheNames={"personManagement"})
 public class PersonManagementQueryController 
 {
 	@Autowired
 	private PersonQueryService personQueryServiceImpl; 
 	
-	@Cacheable()
 	@GetMapping()
 	@PreAuthorize("hasAnyRole('ADMIN','ADMINTRAINEE')")
 	@Operation(summary="Find all persons", description="Returns all Person's in the data store.")

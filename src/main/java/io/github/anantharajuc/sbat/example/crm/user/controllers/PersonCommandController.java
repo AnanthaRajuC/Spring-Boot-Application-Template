@@ -5,8 +5,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
 
-import org.springframework.cache.annotation.CacheConfig;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.IanaLinkRelations;
 import org.springframework.http.HttpStatus;
@@ -40,7 +38,6 @@ import lombok.AllArgsConstructor;
  */
 @RestController
 @RequestMapping(value=ResourcePaths.Person.V1.ROOT)
-@CacheConfig(cacheNames={"person"})
 @Tag(name="Person Commands")
 @AllArgsConstructor
 public class PersonCommandController 
@@ -92,7 +89,6 @@ public class PersonCommandController
 	 * 
 	 * 200 - OK: Everything worked as expected.
 	 */
-	@CacheEvict(allEntries=true)
 	@PutMapping(value=ResourcePaths.ID, produces=MediaType.APPLICATION_JSON_VALUE)
 	@ResponseStatus(HttpStatus.OK)
 	@Operation(summary="UPDATE Person", description="Update an existing Person in the datastore")
@@ -125,7 +121,6 @@ public class PersonCommandController
 	 * 404 - Not Found: The requested resource doesn't exist.
 	 * 405 - Method Not Allowed: Resource (Id) to be deleted not supplied
 	 */
-	@CacheEvict(allEntries=true)
 	@DeleteMapping(value=ResourcePaths.ID)
 	@Operation(summary="DELETE an existing Person", description="Delete an existing Person from the datastore")
 	@PreAuthorize("hasAnyRole('ADMIN','PERSON') and hasAuthority('PERSON_DELETE')")

@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,7 @@ public class PersonQueryServiceImpl implements PersonQueryService
 	private ModelMapper modelMapper;
 	
 	@Override
+	@Cacheable(PersonQueryService.PERSONS_CACHE)
 	public List<Person> getAllPersons() 
 	{
 		log.info("-----> getAllPersons service");	

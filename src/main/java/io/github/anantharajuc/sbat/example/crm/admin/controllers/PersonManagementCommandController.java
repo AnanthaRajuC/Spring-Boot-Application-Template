@@ -5,8 +5,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cache.annotation.CacheConfig;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -30,7 +28,6 @@ import io.github.anantharajuc.sbat.example.crm.user.services.PersonCommandServic
  */
 @RestController
 @RequestMapping(value=ResourcePaths.PersonManagement.V1.ROOT)
-@CacheConfig(cacheNames={"personManagement"})
 public class PersonManagementCommandController 
 {
 	@Autowired
@@ -44,7 +41,6 @@ public class PersonManagementCommandController
 		return personCommandServiceImpl.createPerson(person);
 	}
 	
-	@CacheEvict(allEntries=true)
 	@PutMapping(value=ResourcePaths.ID, produces=MediaType.APPLICATION_JSON_VALUE)
 	@Operation(summary="UPDATE Person", description="Update an existing Person in the datastore")
 	@PreAuthorize("hasAnyRole('ADMIN','ADMINTRAINEE') and hasAuthority('PERSON_UPDATE')")
@@ -53,7 +49,6 @@ public class PersonManagementCommandController
 		return personCommandServiceImpl.updatePerson(personId, personDetails);
 	}
 	
-	@CacheEvict(allEntries=true)
 	@DeleteMapping(value=ResourcePaths.ID)
 	@Operation(summary="DELETE an existing Person", description="Delete an existing Person from the datastore")
 	@PreAuthorize("hasAnyRole('ADMIN','ADMINTRAINEE') and hasAuthority('PERSON_DELETE')")

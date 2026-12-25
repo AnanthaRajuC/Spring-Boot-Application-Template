@@ -14,6 +14,9 @@ import io.github.anantharajuc.sbat.example.crm.user.model.dto.PersonDTO;
  */
 public interface PersonQueryService 
 {
+	/** Cache of {@link #getAllPersons()}, to be cleared by every write to persons. */
+	String PERSONS_CACHE = "persons";
+
 	List<Person> getAllPersons();
 	
 	List<Person> getPersonsByGender(String gender);

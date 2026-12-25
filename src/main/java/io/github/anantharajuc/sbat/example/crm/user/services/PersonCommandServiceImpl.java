@@ -1,6 +1,7 @@
 package io.github.anantharajuc.sbat.example.crm.user.services;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -30,6 +31,7 @@ public class PersonCommandServiceImpl implements PersonCommandService
 	}
 
 	@Override
+	@CacheEvict(cacheNames=PersonQueryService.PERSONS_CACHE, allEntries=true)
 	public Person createPerson(Person person) 
 	{
 		log.info("-----> createPerson service");	
@@ -39,6 +41,7 @@ public class PersonCommandServiceImpl implements PersonCommandService
 	}
 
 	@Override
+	@CacheEvict(cacheNames=PersonQueryService.PERSONS_CACHE, allEntries=true)
 	public ResponseEntity<?> deletePerson(Long personId) 
 	{
 		log.info("-----> deletePerson service");
@@ -55,6 +58,7 @@ public class PersonCommandServiceImpl implements PersonCommandService
 	}
 
 	@Override
+	@CacheEvict(cacheNames=PersonQueryService.PERSONS_CACHE, allEntries=true)
 	public Person updatePerson(Long personId, Person personDetails) 
 	{
 		log.info("-----> updatePerson service");
