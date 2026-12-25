@@ -9,6 +9,23 @@
 
 [![The API in Swagger UI](documents/images/api.png)](documents/images/api.png)
 
+## In plain words
+
+New to the project? This is a ready-made starting point for building a web application with Java and Spring Boot. Almost every application needs the same groundwork before its first real feature: sign-in, user accounts, a database and a way to deploy it. That is already built here, so you can start on your own idea.
+
+Think of it as a furnished, empty shop. The wiring, locks and shelves are in, and you bring what you want to sell.
+
+* **Sign-in and accounts:** log in, sign up with e-mail confirmation, and a block on repeated password guesses
+* **Permissions:** who is allowed to see or change what
+* **A web interface and an API:** pages for people, and endpoints for other programs or a mobile app
+* **A database:** MySQL or PostgreSQL, plus a built-in one for trying it out with nothing to install
+* **An example feature:** managing people and their addresses, to copy and then delete
+* **Deployment basics:** Docker files, health checks and automated tests
+
+It is for Java developers starting a new application, and for people learning how these pieces fit together in a working project. To try it and to make it yours, follow the [Quick start](#quick-start).
+
+It is not a finished product or a library you plug in: you get the code itself, and you own and change it. It is one application rather than a set of microservices, and some things, such as password reset, are not built yet.
+
 ## What you get
 
 * **Sign-in that is already done:** form login for the web pages, JWT with rotating refresh tokens for the API, sign-up with e-mail verification and login throttling
