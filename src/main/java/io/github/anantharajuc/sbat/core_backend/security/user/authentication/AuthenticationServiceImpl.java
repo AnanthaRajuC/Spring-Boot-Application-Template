@@ -117,11 +117,15 @@ public class AuthenticationServiceImpl implements AuthenticationService
 
 		Optional<User> owner = userRepository.findFirstByEmailIgnoreCase(userSignup.getEmail());
 
+		// Whether the address is taken or not, the name is claimed by the same insert first: of two simultaneous requests
+		// for one name the second then fails in both cases.
+		reservedUsernameRepository.saveAndFlush(ReservedUsername.until(userSignup.getUsername(), unusedAccountExpiry(),
+				addressHash(owner.map(User::getEmail).orElse(userSignup.getEmail()))));
+
 		if (owner.isPresent())
 		{
 			// The caller must not learn that the address is registered, its owner is told instead. The username is
 			// held as if the account had been created, otherwise asking for it again would give the answer away.
-			reservedUsernameRepository.save(ReservedUsername.until(userSignup.getUsername(), unusedAccountExpiry(), addressHash(userSignup.getEmail())));
 			// To the stored address: the database may match one that differs from it, by an accent for example.
 			sendAlreadyRegistered(owner.get().getEmail());
 			return;
@@ -179,7 +183,8 @@ public class AuthenticationServiceImpl implements AuthenticationService
 	public void resendVerification(String email)
 	{
 		// A held name lasts as long as an account would, which asking for the e-mail again extends.
-		reservedUsernameRepository.findByEmailHash(addressHash(email)).stream()
+		userRepository.findFirstByEmailIgnoreCase(email).stream()
+				.flatMap(owner -> reservedUsernameRepository.findByEmailHash(addressHash(owner.getEmail())).stream())
 				.filter(held -> held.getExpiryDate().isBefore(unusedAccountExpiry().minus(accountProperties.emailCooldown())))
 				.forEach(held -> held.extendTo(unusedAccountExpiry()));
 
@@ -246,6 +251,7 @@ public class AuthenticationServiceImpl implements AuthenticationService
 			if (user != null && !user.isEnabled())
 			{
 				userRepository.delete(user);
+				reservedUsernameRepository.deleteById(ReservedUsername.key(user.getUsername()));
 			}
 
 			return "token expired! Please register again.";

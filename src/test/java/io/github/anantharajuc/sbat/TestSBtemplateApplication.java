@@ -358,6 +358,8 @@ class TestSBtemplateApplication
 		assertThat(userRepository.findByUsername(username)).isEmpty();
 		assertThat(userRepository.count()).isEqualTo(usersBefore - 1);
 		assertThat(userRepository.findByUsername("johndoe")).isPresent();
+		// "Please register again" works with the same name.
+		signup(username);
 	}
 
 	// ---------------------------------------------------------------------------------------------------- Helpers

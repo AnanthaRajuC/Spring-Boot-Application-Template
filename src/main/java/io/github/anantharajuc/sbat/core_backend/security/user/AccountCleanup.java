@@ -12,6 +12,7 @@ import io.github.anantharajuc.sbat.core_backend.security.jwt.model.VerificationT
 import io.github.anantharajuc.sbat.core_backend.security.jwt.model.VerificationTokenEnum;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.repository.RefreshTokenRepository;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.repository.VerificationTokenRepository;
+import io.github.anantharajuc.sbat.core_backend.security.user.model.ReservedUsername;
 import io.github.anantharajuc.sbat.core_backend.security.user.model.User;
 import io.github.anantharajuc.sbat.core_backend.security.user.password.AccountProperties;
 import io.github.anantharajuc.sbat.core_backend.security.user.password.PasswordResetTokenRepository;
@@ -55,6 +56,7 @@ public class AccountCleanup
 			{
 				log.info("Removing the never confirmed account {}", user.getUsername());
 				userRepository.delete(user);
+				reservedUsernameRepository.deleteById(ReservedUsername.key(user.getUsername()));
 			}
 		}
 

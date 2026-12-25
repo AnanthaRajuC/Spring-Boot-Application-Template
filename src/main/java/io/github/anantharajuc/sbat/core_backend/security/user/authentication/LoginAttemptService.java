@@ -1,12 +1,19 @@
 package io.github.anantharajuc.sbat.core_backend.security.user.authentication;
 
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
 import org.springframework.stereotype.Service;
 
@@ -35,6 +42,9 @@ import lombok.extern.log4j.Log4j2;
  * A password check is reserved before it starts, so that requests sent all at once get no more checks than requests sent
  * one after the other. A request that finds every remaining check taken waits for one to finish.
  * <p>
+ * A password that proved right a moment ago is not a guess: it is checked without waiting, so that a busy client, such
+ * as one using HTTP Basic, is not held to a handful of requests at a time. A block still applies to it.
+ * <p>
  * The counters are in memory: a restart clears them, and several instances count separately. Behind a load balancer
  * with more than one instance, limit login requests at the load balancer as well.
  */
@@ -43,6 +53,7 @@ import lombok.extern.log4j.Log4j2;
 public class LoginAttemptService
 {
 	private static final Duration LONGEST_WAIT = Duration.ofSeconds(10);
+	private static final Duration PROOF_LASTS = Duration.ofMinutes(5);
 
 	private final int maxAttempts;
 	private final int maxAttemptsPerAddress;
@@ -50,6 +61,12 @@ public class LoginAttemptService
 	/** Checks under way, by the same keys as the failures. Guarded by this. */
 	private final Map<String, Integer> running = new HashMap<>();
 	private final MeterRegistry meterRegistry;
+	/** Keyed hashes of the address, username and password of recent successful logins, never the password itself. */
+	private final Cache<String, Boolean> proven = Caffeine.newBuilder()
+			.expireAfterWrite(PROOF_LASTS)
+			.maximumSize(100_000)
+			.build();
+	private final SecretKeySpec proofKey = new SecretKeySpec(randomBytes(), "HmacSHA256");
 
 	public LoginAttemptService(SecurityProperties securityProperties, MeterRegistry meterRegistry)
 	{
@@ -67,14 +84,14 @@ public class LoginAttemptService
 	 *
 	 * @throws FailedLoginAttemptException if this address may not try
 	 */
-	public Attempt login(String address, String username)
+	public Attempt login(String address, String username, String password)
 	{
 		String pair = address + " " + lower(username);
 		Map<String, Integer> limits = new LinkedHashMap<>();
 		limits.put(pair, maxAttempts);
 		limits.put(address, maxAttemptsPerAddress);
 
-		return reserve(limits, pair);
+		return reserve(limits, pair, proof(address, username, password));
 	}
 
 	/** Like login, for the current password given by someone already signed in. Counted per account. */
@@ -82,10 +99,10 @@ public class LoginAttemptService
 	{
 		String key = "password " + lower(username);
 
-		return reserve(Map.of(key, maxAttempts), key);
+		return reserve(Map.of(key, maxAttempts), key, null);
 	}
 
-	private synchronized Attempt reserve(Map<String, Integer> limits, String clearedOnSuccess)
+	private synchronized Attempt reserve(Map<String, Integer> limits, String clearedOnSuccess, String proof)
 	{
 		long deadline = System.nanoTime() + LONGEST_WAIT.toNanos();
 
@@ -105,10 +122,15 @@ public class LoginAttemptService
 				free &= failed + running.getOrDefault(limit.getKey(), 0) < limit.getValue();
 			}
 
+			if (proof != null && proven.getIfPresent(proof) != null)
+			{
+				return new Attempt(limits, clearedOnSuccess, proof, false);
+			}
+
 			if (free)
 			{
 				limits.keySet().forEach(key -> running.merge(key, 1, Integer::sum));
-				return new Attempt(limits, clearedOnSuccess);
+				return new Attempt(limits, clearedOnSuccess, proof, true);
 			}
 
 			long left = deadline - System.nanoTime();
@@ -141,6 +163,27 @@ public class LoginAttemptService
 		return count == null ? 0 : count.get();
 	}
 
+	private String proof(String address, String username, String password)
+	{
+		try
+		{
+			Mac mac = Mac.getInstance(proofKey.getAlgorithm());
+			mac.init(proofKey);
+			return HexFormat.of().formatHex(mac.doFinal(String.join("\0", address, username, password).getBytes(StandardCharsets.UTF_8)));
+		}
+		catch (GeneralSecurityException e)
+		{
+			throw new IllegalStateException(e);
+		}
+	}
+
+	private static byte[] randomBytes()
+	{
+		byte[] bytes = new byte[32];
+		new SecureRandom().nextBytes(bytes);
+		return bytes;
+	}
+
 	// Usernames are matched without regard to case, so the counters must not tell Admin from admin.
 	private static String lower(String username)
 	{
@@ -153,20 +196,35 @@ public class LoginAttemptService
 		private final Map<String, Integer> limits;
 		private final String clearedOnSuccess;
 
-		private Attempt(Map<String, Integer> limits, String clearedOnSuccess)
+		private final String proof;
+		private final boolean reserved;
+
+		private Attempt(Map<String, Integer> limits, String clearedOnSuccess, String proof, boolean reserved)
 		{
 			this.limits = limits;
 			this.clearedOnSuccess = clearedOnSuccess;
+			this.proof = proof;
+			this.reserved = reserved;
 		}
 
 		public void succeeded()
 		{
 			failures.invalidate(clearedOnSuccess);
+
+			if (proof != null)
+			{
+				proven.put(proof, Boolean.TRUE);
+			}
 		}
 
 		public void failed()
 		{
 			meterRegistry.counter("sbat.login.failures").increment();
+
+			if (proof != null)
+			{
+				proven.invalidate(proof);
+			}
 
 			synchronized (LoginAttemptService.this)
 			{
@@ -183,6 +241,11 @@ public class LoginAttemptService
 		@Override
 		public void close()
 		{
+			if (!reserved)
+			{
+				return;
+			}
+
 			synchronized (LoginAttemptService.this)
 			{
 				limits.keySet().forEach(key -> running.computeIfPresent(key, (k, count) -> count == 1 ? null : count - 1));

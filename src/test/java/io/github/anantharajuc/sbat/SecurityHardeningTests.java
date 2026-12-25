@@ -31,6 +31,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -169,8 +170,29 @@ class SecurityHardeningTests
 		String username = activeUser();
 		RequestPostProcessor caller = fromIp(address());
 
-		assertThat(atOnce(20, () -> mockMvc.perform(get("/api/v1/user/username/" + username).with(caller).with(httpBasic(username, PASSWORD)))
+		// One failure short of blocking the address, which leaves room for a single guess at a time.
+		for (int i = 0; i < 24; i++)
+		{
+			apiLogin("nobody-" + i, "guess", caller).andExpect(status().isUnauthorized());
+		}
+
+		assertThat(atOnce(100, () -> mockMvc.perform(get("/api/v1/user/username/" + username).with(caller).with(httpBasic(username, PASSWORD)))
 				.andReturn().getResponse().getStatus())).containsOnly(200);
+	}
+
+	@Test
+	void aPasswordThatProvedRightIsRefusedOnceBlocked() throws Exception
+	{
+		String username = activeUser();
+		RequestPostProcessor caller = fromIp(address());
+		apiLogin(username, PASSWORD, caller).andExpect(status().isOk());
+
+		for (int i = 0; i < 5; i++)
+		{
+			apiLogin(username, "guess", caller).andExpect(status().isUnauthorized());
+		}
+
+		apiLogin(username, PASSWORD, caller).andExpect(status().isUnauthorized());
 	}
 
 	@Test
@@ -188,6 +210,10 @@ class SecurityHardeningTests
 		}
 
 		apiLogin(variant, PASSWORD, attacker).andExpect(status().isUnauthorized());
+		// Nor does another spelling log in from an address that is not blocked.
+		apiLogin(variant, PASSWORD, fromIp(address())).andExpect(status().isUnauthorized());
+		apiLogin(username.replace('c', '\u00e7'), PASSWORD, fromIp(address())).andExpect(status().isUnauthorized());
+		apiLogin(username.toUpperCase(), "guess", fromIp(address())).andExpect(status().isUnauthorized());
 	}
 
 	// ---------------------------------------------------------------------------------------------------- Rate limits
@@ -281,6 +307,8 @@ class SecurityHardeningTests
 				apiLogin(probe, PASSWORD, caller).andExpect(status().isUnauthorized());
 			}
 			assertThat(blocked.count() - before).isEqualTo(1);
+			// Another spelling of the name is counted on its own, whether or not the account exists.
+			assertThat(answer(probe.replace('c', '\u00e7'), PASSWORD, caller)).isEqualTo("401 Bad credentials");
 		}
 	}
 
@@ -300,6 +328,61 @@ class SecurityHardeningTests
 		accountCleanup.run();
 
 		json("/api/v1/auth/signup", signup(held, name() + "@example.com"), fromIp(address())).andExpect(status().isOk());
+	}
+
+	@Test
+	void racingForOneNameDoesNotTellWhetherAnAddressIsRegistered() throws Exception
+	{
+		String existing = activeUser();
+
+		for (String address : new String[] {existing + "@example.com", name() + "@example.com"})
+		{
+			for (int round = 0; round < 3; round++)
+			{
+				String wanted = name();
+				AtomicInteger turn = new AtomicInteger();
+				List<Integer> statuses = atOnce(2, () -> json("/api/v1/auth/signup",
+						signup(wanted, turn.getAndIncrement() == 0 ? address : name() + "@example.com"), fromIp(address()))
+						.andReturn().getResponse().getStatus());
+
+				// One of the two always fails, as a conflict or because the name is already gone.
+				assertThat(statuses).containsOnlyOnce(200).containsAnyOf(400, 409);
+			}
+		}
+	}
+
+	@Test
+	void simultaneousSignupsMakeOneAccountForAnAddress() throws Exception
+	{
+		String address = name() + "@example.com";
+		long users = userRepository.count();
+
+		assertThat(atOnce(() -> json("/api/v1/auth/signup", signup(name(), address), fromIp(address())).andReturn().getResponse().getStatus()))
+			.containsOnly(200);
+		assertThat(userRepository.count()).isEqualTo(users + 1);
+	}
+
+	@Test
+	void askingForTheMailAgainExtendsAHeldNameWheneverItWouldExtendAnAccount() throws Exception
+	{
+		String owner = "pin-" + name();
+		json("/api/v1/auth/signup", signup(owner, owner + "@example.com"), fromIp(address())).andExpect(status().isOk());
+		String held = name();
+		json("/api/v1/auth/signup", signup(held, owner + "@example.com"), fromIp(address())).andExpect(status().isOk());
+
+		// A dotless i: some databases take it for the same address.
+		for (String spelling : new String[] {owner.toUpperCase() + "@example.com", owner.replace('i', '\u0131') + "@example.com"})
+		{
+			ReservedUsername reservation = reservedUsernameRepository.findById(held).orElseThrow();
+			reservation.extendTo(Instant.now().plus(Duration.ofHours(1)));
+			reservedUsernameRepository.save(reservation);
+			boolean matches = userRepository.findFirstByEmailIgnoreCase(spelling).isPresent();
+
+			json("/api/v1/auth/verification/resend", "{\"email\":\"" + spelling + "\"}", fromIp(address())).andExpect(status().isOk());
+
+			assertThat(reservedUsernameRepository.findById(held).orElseThrow().getExpiryDate()
+					.isAfter(Instant.now().plus(Duration.ofHours(2)))).isEqualTo(matches);
+		}
 	}
 
 	@Test

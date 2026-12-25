@@ -105,7 +105,9 @@ public class RBACuserServiceImpl implements RBACuserService
 		userRepository.delete(user);
 
 		// Whatever the user created is filed under the name, so nobody else gets it.
-		reservedUsernameRepository.save(ReservedUsername.forGood(user.getUsername()));
+		reservedUsernameRepository.findById(ReservedUsername.key(user.getUsername())).ifPresentOrElse(
+				ReservedUsername::keepForGood,
+				() -> reservedUsernameRepository.save(ReservedUsername.forGood(user.getUsername())));
 		sessionTerminator.terminateAfterCommit(user.getUsername(), null);
 
 		return ResponseEntity

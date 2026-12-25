@@ -166,7 +166,7 @@ Failed logins are counted for the web form, HTTP Basic and the API login, in two
 
 A block lasts 15 minutes from the last failure (`sbat.security.login-block-duration`); even correct credentials are refused meanwhile. A successful login clears only the count for its own username, so signing in to one account gives no new guesses at another. Accounts are never locked for everyone, which would let a stranger lock you out.
 
-Requests sent all at once get no more password checks than requests sent one by one: a check is reserved before it starts.
+Requests sent all at once get no more password checks than requests sent one by one: a check is reserved before it starts. A password that proved right in the last 5 minutes does not wait for a free check, so a busy HTTP Basic client is not slowed down.
 
 The counts are kept in memory, see [running more than one instance](DEPLOYMENT.md#running-more-than-one-instance).
 

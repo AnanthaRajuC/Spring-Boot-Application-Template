@@ -1,5 +1,7 @@
 package io.github.anantharajuc.sbat.core_backend.security.user;
 
+import java.util.Locale;
+
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -30,7 +32,16 @@ public class UserPrincipalService implements UserDetailsService
 	@Override
 	public UserDetails loadUserByUsername(String username)
 	{
-		return loadUserForToken(username);
+		UserDetails user = loadUserForToken(username);
+
+		// Some databases also match a name that differs by an accent or an invisible character. Only case may differ here,
+		// as in the login limits, which would otherwise count each spelling on its own.
+		if (!user.getUsername().toLowerCase(Locale.ROOT).equals(username.toLowerCase(Locale.ROOT)))
+		{
+			throw new UsernameNotFoundException(String.format("Username %s not found", username));
+		}
+
+		return user;
 	}
 
 	public UserDetails loadUserForToken(String username)

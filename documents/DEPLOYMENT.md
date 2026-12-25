@@ -107,6 +107,7 @@ The application runs as a single instance as it is. The following live in the me
 |------|--------|------------|
 | Web UI sessions | A user has to reach the same instance again, and "one session per user" holds per instance | Sticky sessions, or [Spring Session](https://spring.io/projects/spring-session) |
 | Login throttling | Each instance counts failures itself, and a restart clears them | Also limit login requests at the load balancer |
+| One account per e-mail address | Sign-ups for one address are taken one at a time within an instance only | A unique index on `user.email`, once you are sure there are no duplicates |
 | API and mail request limits | The limits apply per instance | Keep the buckets in a shared store (Bucket4j supports several) or limit at the gateway |
 | Cache of person pages | A change made through one instance shows up on the others after at most 10 minutes | A shared cache such as Redis, or no cache |
 

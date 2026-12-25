@@ -13,8 +13,6 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import io.github.anantharajuc.sbat.core_backend.security.user.UserPrincipalService;
-import io.github.anantharajuc.sbat.core_backend.security.user.model.User;
-import io.github.anantharajuc.sbat.core_backend.security.user.repository.UserRepository;
 
 /**
  * Checks a username and password, for the web form, HTTP Basic and the API login alike, within the limits of
@@ -28,13 +26,10 @@ public class ThrottledAuthenticationProvider implements AuthenticationProvider
 {
 	private final DaoAuthenticationProvider passwords;
 	private final LoginAttemptService loginAttemptService;
-	private final UserRepository userRepository;
 
-	public ThrottledAuthenticationProvider(UserPrincipalService userPrincipalService, PasswordEncoder passwordEncoder,
-			LoginAttemptService loginAttemptService, UserRepository userRepository)
+	public ThrottledAuthenticationProvider(UserPrincipalService userPrincipalService, PasswordEncoder passwordEncoder, LoginAttemptService loginAttemptService)
 	{
 		this.loginAttemptService = loginAttemptService;
-		this.userRepository = userRepository;
 		this.passwords = new DaoAuthenticationProvider(userPrincipalService);
 		this.passwords.setPasswordEncoder(passwordEncoder);
 		// The state of the account is only looked at once the password has proved right.
@@ -60,12 +55,8 @@ public class ThrottledAuthenticationProvider implements AuthenticationProvider
 			return passwords.authenticate(authentication);
 		}
 
-		// Counted under the stored name: the database may match several spellings to one account.
-		String username = userRepository.findByUsername(authentication.getName())
-				.map(User::getUsername)
-				.orElse(authentication.getName());
-
-		try (var attempt = loginAttemptService.login(attributes.getRequest().getRemoteAddr(), username))
+		try (var attempt = loginAttemptService.login(attributes.getRequest().getRemoteAddr(),
+				authentication.getName(), String.valueOf(authentication.getCredentials())))
 		{
 			try
 			{
