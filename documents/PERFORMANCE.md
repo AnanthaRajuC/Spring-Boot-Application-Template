@@ -25,13 +25,15 @@ Measured on 1.4.0 development code with an Intel i7-12700H (20 threads), 31 GB, 
 
 | Request | MySQL 8.4: req/s | p50 / p95 / p99 ms | PostgreSQL 17: req/s | p50 / p95 / p99 ms |
 |---|---|---|---|---|
-| Public endpoint | 8595 | 1.7 / 3.1 / 5.4 | 8841 | 1.6 / 3.1 / 4.8 |
-| Own user record (JWT) | 1951 | 7.5 / 12.6 / 17.3 | 2420 | 6.0 / 10.3 / 13.2 |
-| Person list, cached (JWT) | 2209 | 6.9 / 10.7 / 12.5 | 2564 | 5.9 / 9.2 / 10.7 |
-| User list (JWT) | 1929 | 7.8 / 11.8 / 13.9 | 1890 | 7.9 / 12.9 / 15.4 |
-| Login (300 requests) | 186 | 83 / 111 / 120 | 125 | 125 / 136 / 146 |
+| Public endpoint | 7730 | 1.8 / 4.0 / 5.5 | 8176 | 1.7 / 3.6 / 5.6 |
+| Own user record (JWT) | 1635 | 9.0 / 15.2 / 20.0 | 1987 | 7.3 / 12.7 / 16.5 |
+| Person list, cached (JWT) | 2065 | 7.3 / 11.2 / 13.0 | 2332 | 6.4 / 10.4 / 12.1 |
+| User list (JWT) | 1719 | 8.7 / 13.4 / 17.1 | 2354 | 6.2 / 10.6 / 14.3 |
+| Login (300 requests) | 184 | 85 / 96 / 106 | 163 | 83 / 196 / 321 |
 
-No request failed. Peak memory of the application was about 500 MB, and it used up to 15 to 17 of the 20 CPU threads. No request timed out waiting for one of the 10 database connections.
+No request failed. Peak memory of the application was about 480 MB, and it used up to 12 to 16 of the 20 CPU threads. No request timed out waiting for one of the 10 database connections.
+
+Read these as an order of magnitude. The machine was also running a desktop, and repeated runs of the same build differed a lot: on MySQL the own user record came out between 1185 and 1831 requests per second, with a p95 between 13 and 21 ms.
 
 Login is slow on purpose: checking a password costs CPU, which is what makes guessing expensive.
 
@@ -49,4 +51,4 @@ Every authenticated request reads the user with their roles and permissions. Tha
 
 ### When to worry
 
-Treat these as a starting point for your own regression budget, measured on the same machine before and after a change: no errors, p95 no more than one and a half times the earlier value, and no request type that needs more statements than above.
+Treat these as a starting point for your own regression budget: no errors, p95 no more than one and a half times the earlier value, and no request type that needs more statements than above. Single runs vary too much to show a change in speed, so run the old and the new build in turn, at least three times each, on the same machine, and compare those.
