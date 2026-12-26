@@ -21,7 +21,7 @@ docker stats --no-stream
 
 ### Baseline
 
-Measured on 1.4.0 development code with an Intel i7-12700H (20 threads), 31 GB, Docker 27.3, the production Compose files (application limited to 768 MB), 3000 requests per row at 16 at a time, after a warm up. The load generator ran on the same machine, and the database holds only the sample data.
+Measured on the 2.0.0 code with an Intel i7-12700H (20 threads), 31 GB, Docker 27.3, the production Compose files (application limited to 768 MB), 3000 requests per row at 16 at a time, after a warm up. The load generator ran on the same machine, and the database holds only the sample data.
 
 | Request | MySQL 8.4: req/s | p50 / p95 / p99 ms | PostgreSQL 17: req/s | p50 / p95 / p99 ms |
 |---|---|---|---|---|

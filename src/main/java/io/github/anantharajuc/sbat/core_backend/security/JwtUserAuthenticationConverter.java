@@ -33,7 +33,7 @@ public class JwtUserAuthenticationConverter implements Converter<Jwt, AbstractAu
 
 		accountStatusChecker.check(userDetails);
 
-		// Tokens from before 1.4.0 carry no version, which counts as 0.
+		// Tokens from before 2.0.0 carry no version, which counts as 0.
 		Number version = jwt.getClaim(JwtProvider.VERSION_CLAIM);
 		if (userDetails instanceof UserPrincipal principal && principal.getUser().getTokenVersion() != (version == null ? 0 : version.intValue()))
 		{
