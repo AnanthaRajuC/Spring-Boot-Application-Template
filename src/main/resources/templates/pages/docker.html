@@ -45,6 +45,7 @@ docker compose up --build</code></pre>
     </table>
 
     <h3 id="h2-container">Without a Database</h3>
+    <p>The image starts in the <code>production</code> profile, which does not start until it is configured. To try it, name the <code>test</code> profile. Its demo accounts have public passwords, so do not expose it.</p>
     <pre><code>docker run --rm -p 8080:8080 -e SPRING_PROFILES_ACTIVE=test spring-boot-application-template</code></pre>
 
     <h3 id="useful-commands">Useful Commands</h3>

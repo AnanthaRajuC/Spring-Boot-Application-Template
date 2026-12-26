@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
@@ -67,9 +68,13 @@ public class JwtConfiguration
 	}
 
 	@Bean
-	public JwtDecoder jwtDecoder(KeyPair jwtKeyPair)
+	public JwtDecoder jwtDecoder(KeyPair jwtKeyPair, SecurityProperties securityProperties)
 	{
-		return NimbusJwtDecoder.withPublicKey((RSAPublicKey) jwtKeyPair.getPublic()).build();
+		NimbusJwtDecoder decoder = NimbusJwtDecoder.withPublicKey((RSAPublicKey) jwtKeyPair.getPublic()).build();
+		// The signature alone would also accept a token that another application signed with the same key.
+		decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(securityProperties.jwt().issuer()));
+
+		return decoder;
 	}
 
 	private static KeyPair generateKeyPair()

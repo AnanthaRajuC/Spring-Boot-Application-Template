@@ -48,6 +48,11 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -59,6 +64,7 @@ import com.jayway.jsonpath.JsonPath;
 import io.github.anantharajuc.sbat.core_backend.email.Email;
 import io.github.anantharajuc.sbat.core_backend.infra.exception.ApiExceptionHandler;
 import io.github.anantharajuc.sbat.core_backend.security.TokenHash;
+import io.github.anantharajuc.sbat.core_backend.security.SecurityProperties;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.model.VerificationToken;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.model.VerificationTokenEnum;
 import io.github.anantharajuc.sbat.core_backend.email.EmailServiceImpl;
@@ -89,6 +95,12 @@ class SecurityHardeningTests
 
 	@Autowired
 	private MockMvc mockMvc;
+
+	@Autowired
+	private JwtEncoder jwtEncoder;
+
+	@Autowired
+	private SecurityProperties securityProperties;
 
 	@Autowired
 	private UserRepository userRepository;
@@ -805,5 +817,27 @@ class SecurityHardeningTests
 	private ResultActions persons(String token, String apiKey) throws Exception
 	{
 		return mockMvc.perform(get("/api/v1/persons").header(HttpHeaders.AUTHORIZATION, "Bearer " + token).header("X-api-key", apiKey));
+	}
+
+	@Test
+	void tokensOfAnotherIssuerAreRefused() throws Exception
+	{
+		callWithTokenIssuedBy(securityProperties.jwt().issuer()).andExpect(status().isOk());
+		callWithTokenIssuedBy("another-application").andExpect(status().isUnauthorized());
+		callWithTokenIssuedBy(null).andExpect(status().isUnauthorized());
+	}
+
+	/** Signed with the application's own key, so that only the issuer differs. */
+	private ResultActions callWithTokenIssuedBy(String issuer) throws Exception
+	{
+		JwtClaimsSet.Builder claims = JwtClaimsSet.builder().subject("Admin1").expiresAt(Instant.now().plusSeconds(300));
+		if (issuer != null)
+		{
+			claims.issuer(issuer);
+		}
+		String token = jwtEncoder.encode(JwtEncoderParameters.from(JwsHeader.with(SignatureAlgorithm.RS256).build(), claims.build()))
+				.getTokenValue();
+
+		return mockMvc.perform(get("/rbac/user").header(HttpHeaders.AUTHORIZATION, "Bearer " + token));
 	}
 }

@@ -9,6 +9,21 @@ CHANGELOG
 ================================================================================
 This project is using [Semantic Versioning 2.0.0](http://semver.org/)
 
+## Unreleased
+
+### Security
+ - The Docker image uses the `production` profile when none is set. Before, it started the `test` profile, with demo administrators whose password is `password`.
+ - Access tokens with another issuer, or none, are refused.
+
+### Added
+ - Indexes for the columns that requests look rows up by, and on PostgreSQL for foreign keys (`V0_0_13`).
+ - A test that calls every endpoint and fails when one that is not listed as public answers without a sign in.
+
+### Upgrade notes
+ - **An image run without `SPRING_PROFILES_ACTIVE` no longer starts unconfigured.** Set the profile you want, `test` to try it out. The Compose files already set one.
+ - **A new database migration, `V0_0_13`.** If your copy already has its own migration numbered `V0_0_13` or higher, for example from the feature guide, keep yours and give `V0_0_13__SBAT_indexes.sql` your next free version number in each database folder. Creating the indexes can take a while on large tables.
+ - Changing `sbat.security.jwt.issuer`, or `spring.application.name` which it follows, refuses the access tokens issued before. Clients get new ones with their refresh token.
+
 ## 2.1.0 - 2026-12-26
 
 ### Security

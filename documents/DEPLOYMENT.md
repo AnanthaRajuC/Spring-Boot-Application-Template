@@ -15,7 +15,7 @@ The application is a single executable jar (or container image) configured entir
 
 ### Before going live
 
-Use the **`production`** profile (`SPRING_PROFILES_ACTIVE=production`) with a MySQL database, or `production,postgres` with a PostgreSQL database. The test and dev profiles have demo accounts with public passwords, and `compose.local*.yml` is for trying the application on your own machine only.
+Use the **`production`** profile (`SPRING_PROFILES_ACTIVE=production`) with a MySQL database, or `production,postgres` with a PostgreSQL database. The test and dev profiles have demo accounts with public passwords, and `compose.local*.yml` is for trying the application on your own machine only. The Docker image uses `production` when no profile is set, but the jar started with `java -jar` uses `test`, so always set the profile there.
 
 | Check | Setting | Without it |
 |-------|---------|------------|
@@ -77,6 +77,7 @@ openssl rand -base64 32   # a value for REMEMBER_ME_KEY
 *	**Backup:** keep a copy with your other secrets. Losing it is not a disaster, but see rotation.
 *	**Rotation:** replace the key store and restart. Access tokens signed with the old key are refused; clients get new ones with their refresh token, which is not signed. Do this at once if the key may have leaked. A new `REMEMBER_ME_KEY` signs out everyone who relied on "remember me".
 *	Every instance needs the same key store and remember-me key.
+*	Use a different key store in every environment and application. Tokens of another issuer (`sbat.security.jwt.issuer`, the application name by default) are refused, but copies that keep the name share the issuer.
 
 ### Containers
 
