@@ -35,6 +35,9 @@ COPY --from=build /workspace/target/extracted/application/ ./
 # A container logs to the console, where the runtime collects it. To log to a file as well, mount a writable
 # directory and set LOGGING_FILE_NAME.
 ENV LOGGING_FILE_NAME=""
+# An image run without a profile must not start the local test setup, whose demo administrators have the password
+# "password". Production refuses to start until it is configured. To try the image: -e SPRING_PROFILES_ACTIVE=test
+ENV SPRING_PROFILES_ACTIVE=production
 
 USER sbat
 EXPOSE 8080

@@ -94,6 +94,8 @@ Session cookies are marked `Secure` in production. Compose sets `SESSION_COOKIE_
 
 ### H2 profile, no database needed
 
+The image starts in the `production` profile, which does not start until it is configured. To try it without a database, name the `test` profile. Its demo accounts have public passwords, so do not expose it.
+
 ```shell
 docker run --rm -p 8080:8080 -e SPRING_PROFILES_ACTIVE=test spring-boot-application-template
 ```

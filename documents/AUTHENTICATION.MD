@@ -100,7 +100,7 @@ Response:
 }
 ```
 
-*	`authenticationToken` is an RS256 signed JWT. Send it as `Authorization: Bearer <authenticationToken>`. It is valid for the number of seconds stored in the `jwtExpirationTime` application setting (300 by default); `expiresAt` is that moment.
+*	`authenticationToken` is an RS256 signed JWT. Send it as `Authorization: Bearer <authenticationToken>`. It is valid for the number of seconds stored in the `jwtExpirationTime` application setting (300 by default); `expiresAt` is that moment. Only tokens issued under `sbat.security.jwt.issuer` (the application name by default) are accepted.
 *	`refreshToken` is used to get a new access token without sending the password again.
 
 Wrong credentials, a disabled (unverified) account or a blocked client all give `401 Unauthorized`. A disabled account answers exactly like a wrong password.
