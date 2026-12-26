@@ -9,7 +9,7 @@ CHANGELOG
 ================================================================================
 This project is using [Semantic Versioning 2.0.0](http://semver.org/)
 
-## Unreleased
+## 2.2.0 - 2026-12-26
 
 ### Security
  - The Docker image uses the `production` profile when none is set. Before, it started the `test` profile, with demo administrators whose password is `password`.
