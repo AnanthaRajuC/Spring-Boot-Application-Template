@@ -42,13 +42,11 @@ public class UserQueryController
 	@Operation(summary="Find user by Username", description="Returns a user for the given username")
 	@ApiResponse(responseCode="400", description="Invalid Username supplied")
 	public ResponseEntity<Object> getUserByUsername(@RequestHeader(defaultValue="${api.version}") String apiVersion, 
-			  										@RequestHeader(value=APIutil.HEADER_API_KEY, defaultValue="${api.key}") String apiKey, 
 			  										@PathVariable(value="username") String username)
 	{
 		MultiValueMap<String, String> headers = new LinkedMultiValueMap<>(); 
 		  
 		headers.add(APIutil.HEADER_PERSON_API_VERSION, apiVersion);
-		headers.add(APIutil.HEADER_API_KEY, apiKey);
 		
 		return new ResponseEntity<>(userQueryServiceImpl.getUserByUsername(username), headers, HttpStatus.OK);  
 	}

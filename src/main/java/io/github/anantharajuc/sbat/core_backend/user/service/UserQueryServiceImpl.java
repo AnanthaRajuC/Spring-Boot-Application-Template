@@ -2,7 +2,6 @@ package io.github.anantharajuc.sbat.core_backend.user.service;
 
 import java.util.Optional;
 
-import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -24,9 +23,6 @@ public class UserQueryServiceImpl implements UserQueryService
 	@Autowired
 	private UserRepository userRepository;
 	
-	@Autowired
-	private ModelMapper modelMapper;
-	
 	@Override
 	public UserDTO getUserByUsername(String username) 
 	{
@@ -39,6 +35,6 @@ public class UserQueryServiceImpl implements UserQueryService
 			throw new ResourceNotFoundException("User", "username", username);
 		}
 		
-		return modelMapper.map(userOptional.get(), UserDTO.class); 
+		return UserDTO.from(userOptional.get()); 
 	}
 }

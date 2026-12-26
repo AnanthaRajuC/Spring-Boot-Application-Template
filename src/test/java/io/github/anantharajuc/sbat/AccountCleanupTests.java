@@ -27,6 +27,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.jayway.jsonpath.JsonPath;
 
 import io.github.anantharajuc.sbat.core_backend.email.EmailServiceImpl;
+import io.github.anantharajuc.sbat.core_backend.security.TokenHash;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.model.VerificationToken;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.repository.RefreshTokenRepository;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.repository.VerificationTokenRepository;
@@ -62,7 +63,7 @@ class AccountCleanupTests
 	void theVerificationEmailCanBeSentAgain() throws Exception
 	{
 		String username = signup();
-		String first = tokenOf(username).getToken();
+		String first = Tokens.verificationToken(verificationTokenRepository, username);
 		clearInvocations(emailService);
 
 		// Too soon after the first e-mail.
@@ -75,7 +76,7 @@ class AccountCleanupTests
 		resend(username.toUpperCase() + "@example.com");
 		verify(emailService).sendMail(any());
 
-		String second = tokenOf(username).getToken();
+		String second = Tokens.verificationToken(verificationTokenRepository, username);
 		assertThat(second).isNotEqualTo(first);
 		verifyLink(first, "invalid verification token");
 		verifyLink(second, "Account Activated");
@@ -96,20 +97,20 @@ class AccountCleanupTests
 		expire(tokenOf(recent), Duration.ofMinutes(5));
 		String active = signup();
 		expire(tokenOf(active), Duration.ofDays(-1));
-		verifyLink(tokenOf(active).getToken(), "Account Activated");
+		verifyLink(Tokens.verificationToken(verificationTokenRepository, active), "Account Activated");
 
 		String oldToken = refreshTokenOf(active);
 		String newToken = refreshTokenOf(active);
 		jdbc.update("update sbat_auth_refresh_token set created_date = ? where token = ?",
-				Timestamp.from(Instant.now().minus(Duration.ofDays(30))), oldToken);
+				Timestamp.from(Instant.now().minus(Duration.ofDays(30))), TokenHash.of(oldToken));
 
 		accountCleanup.run();
 
 		assertThat(userRepository.findByUsername(abandoned)).isEmpty();
 		assertThat(userRepository.findByUsername(recent)).isPresent();
 		assertThat(userRepository.findByUsername(active)).isPresent();
-		assertThat(refreshTokenRepository.findByToken(oldToken)).isEmpty();
-		assertThat(refreshTokenRepository.findByToken(newToken)).isPresent();
+		assertThat(refreshTokenRepository.findByToken(TokenHash.of(oldToken))).isEmpty();
+		assertThat(refreshTokenRepository.findByToken(TokenHash.of(newToken))).isPresent();
 
 		// The name and address are free again.
 		signup(abandoned);

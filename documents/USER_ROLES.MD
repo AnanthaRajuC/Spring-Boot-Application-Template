@@ -21,7 +21,7 @@ Self-registered users get `ROLE_PERSON`.
 
 ### Person URLs
 
-Every request to `/api/v1/persons/**` needs the permission shown and an `X-api-key` header, see [API rate limiting](API.md#api-rate-limiting).
+Every request to `/api/v1/persons/**` needs the permission shown, and is [rate limited](API.md#api-rate-limiting).
 
 |                    URL                        |  Method |  Requires        | Remarks |
 |-----------------------------------------------|---------|------------------|---------|
@@ -55,12 +55,12 @@ For users with the **ADMIN** role only. Responses never include password hashes.
 
 |                          URL                                     |  Method |  Remarks                               | Sample request body |
 |------------------------------------------------------------------|---------|----------------------------------------|---------------------|
-|`http://localhost:8080/rbac/user`                                 | GET     | List users with their roles            |                     |
+|`http://localhost:8080/rbac/user`                                 | GET     | List users with their roles, 100 a page (`page`, `size`), total in `X-Total-Count` | |
 |`http://localhost:8080/rbac/user/{username}`                      | GET     | Get one user                           |                     |
 |`http://localhost:8080/rbac/user`                                 | POST    | Create a user, returns `201 Created`   | [JSON](#rbacusercreate) |
 |`http://localhost:8080/rbac/user/{username}`                      | DELETE  | Delete a user                          |                     |
 
-When creating a user, roles are referenced by name. A role that doesn't exist yet is created: with the permissions listed in the request, or, when none are listed, with `<RESOURCE>_CREATE`, `_READ`, `_UPDATE` and `_DELETE` derived from the role name (`ROLE_COURSE` gets `COURSE_CREATE`, ...). The password is stored as a BCrypt hash.
+When creating a user, roles are referenced by name. A role that doesn't exist yet is created: with the permissions listed in the request, or, when none are listed, with `<RESOURCE>_CREATE`, `_READ`, `_UPDATE` and `_DELETE` derived from the role name (`ROLE_COURSE` gets `COURSE_CREATE`, ...). The password needs at least 8 characters and is stored as a BCrypt hash. Deleting a user ends their sessions, and their username cannot be used again.
 
 ### Sample request bodies
 

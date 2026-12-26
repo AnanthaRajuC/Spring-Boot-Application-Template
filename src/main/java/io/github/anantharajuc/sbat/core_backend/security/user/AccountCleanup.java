@@ -12,9 +12,11 @@ import io.github.anantharajuc.sbat.core_backend.security.jwt.model.VerificationT
 import io.github.anantharajuc.sbat.core_backend.security.jwt.model.VerificationTokenEnum;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.repository.RefreshTokenRepository;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.repository.VerificationTokenRepository;
+import io.github.anantharajuc.sbat.core_backend.security.user.model.ReservedUsername;
 import io.github.anantharajuc.sbat.core_backend.security.user.model.User;
 import io.github.anantharajuc.sbat.core_backend.security.user.password.AccountProperties;
 import io.github.anantharajuc.sbat.core_backend.security.user.password.PasswordResetTokenRepository;
+import io.github.anantharajuc.sbat.core_backend.security.user.repository.ReservedUsernameRepository;
 import io.github.anantharajuc.sbat.core_backend.security.user.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -32,6 +34,7 @@ public class AccountCleanup
 	private final VerificationTokenRepository verificationTokenRepository;
 	private final PasswordResetTokenRepository passwordResetTokenRepository;
 	private final RefreshTokenRepository refreshTokenRepository;
+	private final ReservedUsernameRepository reservedUsernameRepository;
 	private final AccountProperties accountProperties;
 	private final SecurityProperties securityProperties;
 
@@ -53,9 +56,12 @@ public class AccountCleanup
 			{
 				log.info("Removing the never confirmed account {}", user.getUsername());
 				userRepository.delete(user);
+				reservedUsernameRepository.deleteByUsernameAndExpiryDateIsNotNull(ReservedUsername.key(user.getUsername()));
 			}
 		}
 
+		// In the same run as the accounts, so that a held name and a real one become free together.
+		reservedUsernameRepository.deleteByExpiryDateBefore(now);
 		passwordResetTokenRepository.deleteByExpiryDateBefore(now);
 		refreshTokenRepository.deleteByCreatedDateBefore(now.minus(securityProperties.refreshTokenValidity()));
 	}

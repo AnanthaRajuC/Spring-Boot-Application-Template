@@ -63,12 +63,12 @@
 }</code></pre>
 
     <h3 id="jwt-signing-key">JWT Signing Key</h3>
-    <p>Access tokens are signed with an RSA key pair. Without a configured key store a temporary key pair is generated at startup (fine for development; tokens stop working on restart). In production create a key store, keep it out of the repository, and set <code>JWT_KEY_STORE</code>, <code>JWT_KEY_STORE_PASSWORD</code> and <code>JWT_KEY_ALIAS</code>:</p>
+    <p>Access tokens are signed with an RSA key pair. Without a configured key store a temporary key pair is generated at startup (fine for development; tokens stop working on restart). The production profile does not start without one. Create a key store, keep it out of the repository, and set <code>JWT_KEY_STORE</code>, <code>JWT_KEY_STORE_PASSWORD</code> and <code>JWT_KEY_ALIAS</code>:</p>
     <pre><code>keytool -genkeypair -alias sbat -keyalg RSA -keysize 2048 -validity 3650 \
         -storetype PKCS12 -keystore secrets/jwt.p12 -dname "CN=sbat"</code></pre>
 
     <h3 id="login-throttling">Login Throttling</h3>
-    <p>Failed logins are counted per client IP address (form login, HTTP Basic and the API login). After 5 failures the address is blocked for 15 minutes, configurable with <code>sbat.security.max-login-attempts</code> and <code>sbat.security.login-block-duration</code>. Behind a reverse proxy set <code>FORWARD_HEADERS_STRATEGY</code>, otherwise <code>X-Forwarded-For</code> is ignored.</p>
+    <p>Failed logins are counted for the form login, HTTP Basic and the API login. After 5 failures for one username from one address, or 25 from one address over all usernames, further attempts are refused for 15 minutes (<code>sbat.security.max-login-attempts</code>, <code>sbat.security.max-login-attempts-per-address</code>, <code>sbat.security.login-block-duration</code>). A successful login only clears the count for its own username. Behind a reverse proxy set <code>FORWARD_HEADERS_STRATEGY</code>, otherwise <code>X-Forwarded-For</code> is ignored.</p>
 
     <h3 id="actuator-security">Actuator</h3>
     <p><code>/actuator/health</code> and <code>/actuator/info</code> are public; every other endpoint, including <code>/actuator/prometheus</code>, requires ROLE_ADMIN.</p>

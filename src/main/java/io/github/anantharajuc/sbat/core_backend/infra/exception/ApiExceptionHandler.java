@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -54,6 +55,14 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler
 	public ProblemDetail handleAuthentication(AuthenticationException exception)
 	{
 		return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, exception.getMessage());
+	}
+
+	/** Spring Security wraps a failing database in this, whose message is that of the database, SQL statement included. */
+	@ExceptionHandler(InternalAuthenticationServiceException.class)
+	public ProblemDetail handleBrokenAuthentication(InternalAuthenticationServiceException exception)
+	{
+		log.error("Sign in failed", exception);
+		return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Signing in is not possible right now.");
 	}
 
 	@ExceptionHandler(AccessDeniedException.class)

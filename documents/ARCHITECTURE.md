@@ -20,9 +20,19 @@
 
 A monolithic Spring Boot application that serves both a server-rendered web UI (Thymeleaf) and a REST API from the same process and database.
 
-*	`core_backend` holds the reusable building blocks: security, persistence base classes, API utilities, e-mail and configuration. Keep it when you start your own project.
+*	`core_backend` holds the reusable building blocks: security, persistence base classes, API utilities, e-mail and configuration. Keep it when you start your own project. It must not depend on `example`, which `ArchitectureTests` checks.
 *	`example` is a sample domain (persons with addresses) showing controllers, services, repositories, DTOs, HATEOAS, caching and role based access. Delete it, or keep it as a reference.
 *	`web` holds the controllers of the web UI pages.
+
+Where to extend it:
+
+| To | Start at |
+|----|----------|
+| Add a feature with its own table and endpoints | [Add your own feature](ADD_A_FEATURE.md) |
+| Decide who gets which API limit | `APIUsageTiersEnum.of` |
+| Rate limit more paths | `RateLimitingConfiguration` |
+| Open or protect URLs | `ApplicationSecurityConfiguration` |
+| Keep entities out of the API | a request and a response record, as `PersonRequest`, `CreateUserRequest` and `UserDTO` do |
 
 Configuration is read from `application.properties` and the active profile's file; anything environment specific comes from environment variables or a `.env` file (see [Getting Started](GETTING_STARTED.MD)). Some application values (application name and version, token lifetimes, mail subject and sender) are stored in the `sbat_settings` table and loaded at startup by `OtherServicesImpl`.
 
@@ -36,7 +46,7 @@ Configuration is read from `application.properties` and the active profile's fil
 | Web | everything else | Form login, remember-me | HTTP session | On |
 
 *	`JwtConfiguration` provides the RSA key pair (from the configured key store, or generated at startup) and the `JwtEncoder` / `JwtDecoder`. `JwtProvider` issues access tokens.
-*	`JwtUserAuthenticationConverter` turns a verified token into an authentication backed by the user's current database record, so roles, permissions and account status always come from the database.
+*	`JwtUserAuthenticationConverter` turns a verified token into an authentication backed by the user's current database record, so roles, permissions and account status always come from the database. A token issued before the last password change is refused.
 *	`UserPrincipalService` loads users and rejects clients blocked by `LoginAttemptService`.
 *	Method security (`@PreAuthorize`) on the controllers checks roles and permissions, see [User Roles](USER_ROLES.MD).
 
@@ -68,7 +78,7 @@ Configuration is read from `application.properties` and the active profile's fil
 │   │   │       │   │   └── rate_limiting                Bucket4j rate limiting
 │   │   │       │   ├── email                            Verification and password reset e-mails
 │   │   │       │   ├── infra
-│   │   │       │   │   ├── config                       Jackson, OpenAPI, i18n, MVC, ModelMapper configuration
+│   │   │       │   │   ├── config                       Jackson, OpenAPI, i18n, MVC configuration
 │   │   │       │   │   ├── exception                    Exceptions and the REST error handler
 │   │   │       │   │   └── web                          Request ids
 │   │   │       │   ├── monitoring                       Custom actuator endpoint

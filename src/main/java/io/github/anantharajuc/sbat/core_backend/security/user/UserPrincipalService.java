@@ -1,15 +1,12 @@
 package io.github.anantharajuc.sbat.core_backend.security.user;
 
+import java.util.Locale;
+
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-import org.springframework.web.context.request.RequestAttributes;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
-import io.github.anantharajuc.sbat.core_backend.infra.exception.FailedLoginAttemptException;
-import io.github.anantharajuc.sbat.core_backend.security.user.authentication.LoginAttemptService;
 import io.github.anantharajuc.sbat.core_backend.security.user.model.User;
 import io.github.anantharajuc.sbat.core_backend.security.user.repository.UserRepository;
 import lombok.AllArgsConstructor;
@@ -27,7 +24,6 @@ import lombok.extern.log4j.Log4j2;
 public class UserPrincipalService implements UserDetailsService
 {
 	private final UserRepository appUserRepository;
-	private final LoginAttemptService loginAttemptService;
 
 	/**
 	 * Used for password based authentication (form login, HTTP Basic, API login, remember-me). Rejects clients
@@ -36,40 +32,29 @@ public class UserPrincipalService implements UserDetailsService
 	@Override
 	public UserDetails loadUserByUsername(String username)
 	{
-		String ip = currentClientIp();
-
-		if (ip != null && loginAttemptService.isBlocked(ip))
+		// No account has such a name, and PostgreSQL fails on a NUL instead of finding nothing.
+		if (username.chars().anyMatch(Character::isISOControl))
 		{
-			log.info("-----> Login rejected, {} is blocked after too many failed login attempts.", ip);
-
-			throw new FailedLoginAttemptException();
+			throw new UsernameNotFoundException("Username not found");
 		}
 
-		return loadUserForToken(username);
+		UserDetails user = loadUserForToken(username);
+
+		// Some databases also match a name that differs by an accent or an invisible character. Only case may differ here,
+		// as in the login limits, which would otherwise count each spelling on its own.
+		if (!user.getUsername().toLowerCase(Locale.ROOT).equals(username.toLowerCase(Locale.ROOT)))
+		{
+			throw new UsernameNotFoundException(String.format("Username %s not found", username));
+		}
+
+		return user;
 	}
 
-	/**
-	 * Used for already verified credentials, such as the subject of a signed JWT.
-	 */
 	public UserDetails loadUserForToken(String username)
 	{
 		User user = appUserRepository.findByUsername(username)
 				.orElseThrow(() -> new UsernameNotFoundException(String.format("Username %s not found", username)));
 
 		return new UserPrincipal(user);
-	}
-
-	private static String currentClientIp()
-	{
-		RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
-
-		if (attributes instanceof ServletRequestAttributes servletRequestAttributes)
-		{
-			// The remote address honours X-Forwarded-For only when server.forward-headers-strategy is enabled,
-			// so clients cannot spoof it to dodge or trigger the block.
-			return servletRequestAttributes.getRequest().getRemoteAddr();
-		}
-
-		return null;
 	}
 }

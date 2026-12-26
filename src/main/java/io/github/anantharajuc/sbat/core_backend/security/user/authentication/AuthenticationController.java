@@ -1,5 +1,8 @@
 package io.github.anantharajuc.sbat.core_backend.security.user.authentication;
 
+import java.util.Locale;
+import java.util.stream.Stream;
+
 import io.github.anantharajuc.sbat.core_backend.api.ResourcePaths;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.model.AuthenticationResponse;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.model.RefreshTokenDTO;
@@ -31,11 +34,17 @@ public class AuthenticationController
 {
 	private final AuthenticationServiceImpl authenticationServiceImpl;
 	private final RefreshTokenServiceImpl refreshTokenServiceImpl;
+	private final Object[] signupLocks = Stream.generate(Object::new).limit(64).toArray();
 
 	@PostMapping(value=ResourcePaths.Authentication.V1.SIGNUP)
     public ResponseEntity<String> signup(@Valid @RequestBody UserSignup userSignup)
 	{
-		authenticationServiceImpl.signup(userSignup);
+		// One at a time for each address: nothing in the database stops two accounts from getting the same one.
+		synchronized (signupLocks[Math.floorMod(userSignup.getEmail().toLowerCase(Locale.ROOT).hashCode(), signupLocks.length)])
+		{
+			authenticationServiceImpl.signup(userSignup);
+		}
+
 
         return ResponseEntity.status(OK).body("User Registration Successful! Activate your account by following the instructions in the verification email.");
     }

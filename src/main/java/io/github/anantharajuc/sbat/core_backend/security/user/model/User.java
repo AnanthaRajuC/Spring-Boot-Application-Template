@@ -79,6 +79,9 @@ public class User extends AuditEntity
 	@Column(name="isEnabled")
 	boolean isEnabled;
 	
+	@Column(name="token_version", nullable=false)
+	int tokenVersion;
+
 	// No cascading: roles are shared between users and must never be removed along with one of them.
 	@ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "sbat_auth_role_user", joinColumns = {@JoinColumn(name = "user_id", referencedColumnName = "id")},

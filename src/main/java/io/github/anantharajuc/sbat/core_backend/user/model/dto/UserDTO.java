@@ -2,26 +2,32 @@ package io.github.anantharajuc.sbat.core_backend.user.model.dto;
 
 import java.util.List;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-
-import io.github.anantharajuc.sbat.core_backend.persistence.auditing.AuditEntity;
+import io.github.anantharajuc.sbat.core_backend.security.user.model.Permission;
 import io.github.anantharajuc.sbat.core_backend.security.user.model.Role;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.experimental.FieldDefaults;
+import io.github.anantharajuc.sbat.core_backend.security.user.model.User;
 
-@Getter
-@Setter
-@FieldDefaults(level=AccessLevel.PRIVATE)
-@JsonIgnoreProperties({"createdDate","lastModifiedDate","lastModifiedBy","password","isAccountNonExpired","isAccountNonLocked","isCredentialsNonExpired","isEnabled"}) 
-public class UserDTO extends AuditEntity
+/** A user as the API shows it. Only what is listed here goes out, never the password or the account flags. */
+public record UserDTO(Long id, String createdBy, String username, String email, List<RoleView> roles)
 {
-	private static final long serialVersionUID = 1L;
-	
-	String username;
-	String email;
-	@JsonIgnoreProperties({"createdDate", "createdBy","lastModifiedDate","lastModifiedBy"}) 
-	private List<Role> roles;
+	public record RoleView(Long id, String name, List<PermissionView> permissions)
+	{
+		static RoleView from(Role role)
+		{
+			return new RoleView(role.getId(), role.getName(), role.getPermissions().stream().map(PermissionView::from).toList());
+		}
+	}
 
+	public record PermissionView(Long id, String name)
+	{
+		static PermissionView from(Permission permission)
+		{
+			return new PermissionView(permission.getId(), permission.getName());
+		}
+	}
+
+	public static UserDTO from(User user)
+	{
+		return new UserDTO(user.getId(), user.getCreatedBy(), user.getUsername(), user.getEmail(),
+				user.getRoles().stream().map(RoleView::from).toList());
+	}
 }

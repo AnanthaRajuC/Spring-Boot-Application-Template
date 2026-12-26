@@ -1,11 +1,10 @@
 package io.github.anantharajuc.sbat.core_backend.security.jwt.service;
 
-import io.github.anantharajuc.sbat.core_backend.security.jwt.model.RefreshToken;
 
 public interface RefreshTokenService
 {
 	/** Creates a new refresh token for the given user. */
-	RefreshToken generateRefreshToken(String username);
+	Issued generateRefreshToken(String username, int tokenVersion);
 
 	/**
 	 * Validates a refresh token and replaces it with a new one (rotation), so every refresh token can be used once.
@@ -14,7 +13,12 @@ public interface RefreshTokenService
 	 * @param expectedUsername username sent by the client, may be {@code null}
 	 * @return the new refresh token, whose username is the owner of the presented token
 	 */
-	RefreshToken rotateRefreshToken(String token, String expectedUsername);
+	Issued rotateRefreshToken(String token, String expectedUsername);
 
 	void deleteByToken(String token, String username);
+
+	/** A new token as the client gets it. The database only keeps its hash. */
+	record Issued(String token, String username, int tokenVersion)
+	{
+	}
 }

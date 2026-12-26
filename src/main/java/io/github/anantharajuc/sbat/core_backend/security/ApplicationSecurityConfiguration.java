@@ -11,9 +11,13 @@ import org.springframework.boot.web.servlet.ServletListenerRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.DefaultAuthenticationEventPublisher;
+import org.springframework.security.authentication.ProviderManager;
+import io.github.anantharajuc.sbat.core_backend.security.user.authentication.CurrentPasswordSuccessHandler;
+import io.github.anantharajuc.sbat.core_backend.security.user.authentication.ThrottledAuthenticationProvider;
 import org.springframework.security.config.Customizer;
-import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -114,8 +118,10 @@ public class ApplicationSecurityConfiguration
 		CorsConfiguration configuration = new CorsConfiguration();
 		configuration.setAllowedOrigins(allowedOrigins);
 		configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
+		// X-api-key is no longer read, but browser clients that still send it must pass the preflight.
 		configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-api-key", "X-Request-Id"));
-		configuration.setExposedHeaders(List.of("Location", "X-Request-Id", "X-Rate-Limit-Remaining", "X-Rate-Limit-Retry-After-Seconds"));
+		configuration.setExposedHeaders(List.of("Location", "X-Request-Id", "X-Total-Count", "Retry-After",
+				"X-Rate-Limit-Remaining", "X-Rate-Limit-Retry-After-Seconds"));
 
 		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 		source.registerCorsConfiguration("/**", configuration);
@@ -128,6 +134,7 @@ public class ApplicationSecurityConfiguration
 	public SecurityFilterChain webSecurityFilterChain(HttpSecurity http,
 													  UserPrincipalService userPrincipalService,
 													  SecurityProperties securityProperties,
+													  CurrentPasswordSuccessHandler successHandler,
 													  @Value("${spring.h2.console.enabled:false}") boolean h2ConsoleEnabled,
 													  @Value("${spring.h2.console.path:/h2-console}") String h2ConsolePath)
 	{
@@ -150,7 +157,7 @@ public class ApplicationSecurityConfiguration
 			.headers(headers -> headers.frameOptions(frameOptions -> frameOptions.sameOrigin()))
 			.formLogin(form -> form
 				.loginPage("/sbat/login")
-				.defaultSuccessUrl("/sbat/index")
+				.successHandler(successHandler)
 				.failureUrl("/sbat/login?error")
 				.usernameParameter("sbat-username")
 				.passwordParameter("sbat-password")
@@ -178,9 +185,11 @@ public class ApplicationSecurityConfiguration
 	}
 
 	@Bean
-	public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception
+	public AuthenticationManager authenticationManager(ThrottledAuthenticationProvider provider, ApplicationEventPublisher events)
 	{
-		return authenticationConfiguration.getAuthenticationManager();
+		ProviderManager manager = new ProviderManager(provider);
+		manager.setAuthenticationEventPublisher(new DefaultAuthenticationEventPublisher(events));
+		return manager;
 	}
 
 	@Bean
@@ -206,6 +215,12 @@ public class ApplicationSecurityConfiguration
 		if (StringUtils.hasText(securityProperties.rememberMeKey()))
 		{
 			return securityProperties.rememberMeKey();
+		}
+
+		if (securityProperties.requirePersistentKeys())
+		{
+			throw new IllegalStateException("No remember-me key configured. Set REMEMBER_ME_KEY (sbat.security.remember-me-key), "
+					+ "see documents/DEPLOYMENT.md");
 		}
 
 		log.warn("No remember-me key configured (sbat.security.remember-me-key), using a random key. Remember-me cookies will not survive a restart.");

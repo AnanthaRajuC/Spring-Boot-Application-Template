@@ -1,11 +1,11 @@
 package io.github.anantharajuc.sbat.core_backend.security.user.authorization;
 
-import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 
-import io.github.anantharajuc.sbat.core_backend.security.user.model.User;
 import io.github.anantharajuc.sbat.core_backend.user.model.dto.UserDTO;
 
 /**
@@ -16,11 +16,11 @@ import io.github.anantharajuc.sbat.core_backend.user.model.dto.UserDTO;
  */
 public interface RBACuserService
 {
-	UserDTO createUser(User user);
+	UserDTO createUser(CreateUserRequest request);
 
 	Optional<UserDTO> getUserByUsername(String username);
 
 	ResponseEntity<?> deleteUser(String username);
 
-	List<UserDTO> getAllUsers();
+	Page<UserDTO> getAllUsers(Pageable pageable);
 }

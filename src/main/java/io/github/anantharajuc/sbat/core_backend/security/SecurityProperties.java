@@ -23,8 +23,10 @@ public record SecurityProperties(
 		@DefaultValue("7d") Duration refreshTokenValidity,
 		String rememberMeKey,
 		@DefaultValue("5") int maxLoginAttempts,
+		@DefaultValue("25") int maxLoginAttemptsPerAddress,
 		@DefaultValue("15m") Duration loginBlockDuration,
 		@DefaultValue("false") boolean demoUsersEnabled,
+		@DefaultValue("false") boolean requirePersistentKeys,
 		@DefaultValue Admin admin)
 {
 	/**

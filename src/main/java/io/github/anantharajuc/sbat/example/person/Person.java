@@ -2,6 +2,9 @@ package io.github.anantharajuc.sbat.example.person;
 
 import java.time.LocalDate;
 
+import org.hibernate.annotations.JdbcType;
+import org.hibernate.type.descriptor.jdbc.LocalDateJdbcType;
+
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import io.github.anantharajuc.sbat.core_backend.persistence.auditing.AuditEntity;
@@ -52,6 +55,8 @@ public class Person extends AuditEntity
 	@Column(name="gender", nullable=false)
 	Gender gender;
 
+	// Handed to the driver as it is: through java.sql.Date, early dates move by a day in some time zones.
+	@JdbcType(LocalDateJdbcType.class)
 	@Column(name="dob")
 	LocalDate dob;
 

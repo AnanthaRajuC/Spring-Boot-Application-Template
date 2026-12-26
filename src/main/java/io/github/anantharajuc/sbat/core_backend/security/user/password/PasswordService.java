@@ -1,25 +1,19 @@
 package io.github.anantharajuc.sbat.core_backend.security.user.password;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
-import java.util.HexFormat;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.session.SessionInformation;
-import org.springframework.security.core.session.SessionRegistry;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import io.github.anantharajuc.sbat.core_backend.email.Email;
 import io.github.anantharajuc.sbat.core_backend.email.EmailServiceImpl;
-import io.github.anantharajuc.sbat.core_backend.infra.exception.FailedLoginAttemptException;
 import io.github.anantharajuc.sbat.core_backend.infra.exception.OtherExceptions;
+import io.github.anantharajuc.sbat.core_backend.security.SessionTerminator;
+import io.github.anantharajuc.sbat.core_backend.security.TokenHash;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.repository.RefreshTokenRepository;
 import io.github.anantharajuc.sbat.core_backend.security.user.authentication.LoginAttemptService;
 import io.github.anantharajuc.sbat.core_backend.security.user.model.User;
@@ -29,8 +23,8 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Forgotten and changed passwords. A new password ends the other ways into the account: reset links, refresh tokens,
- * web sessions and remember-me cookies (which are signed with the password hash). An access token that was already
- * issued stays valid until it expires.
+ * web sessions, remember-me cookies (which are signed with the password hash) and access tokens already issued (which
+ * carry the version of the password they were issued after).
  */
 @Service
 @Transactional
@@ -38,6 +32,7 @@ import lombok.RequiredArgsConstructor;
 public class PasswordService
 {
 	private static final SecureRandom RANDOM = new SecureRandom();
+	private static final String INVALID_LINK = "The reset link is invalid or has expired.";
 
 	private final UserRepository userRepository;
 	private final PasswordResetTokenRepository tokenRepository;
@@ -46,7 +41,7 @@ public class PasswordService
 	private final EmailServiceImpl emailService;
 	private final OtherServicesImpl otherServices;
 	private final LoginAttemptService loginAttemptService;
-	private final SessionRegistry sessionRegistry;
+	private final SessionTerminator sessionTerminator;
 	private final AccountProperties properties;
 
 	@Value("${sbat.base-url}")
@@ -66,9 +61,14 @@ public class PasswordService
 
 	public void reset(String token, String newPassword)
 	{
-		PasswordResetToken resetToken = tokenRepository.findByTokenHash(hash(token))
+		PasswordResetToken resetToken = tokenRepository.findByTokenHash(TokenHash.of(token))
 				.filter(found -> found.getExpiryDate().isAfter(Instant.now()) && found.getUser().isEnabled())
-				.orElseThrow(() -> new OtherExceptions("The reset link is invalid or has expired."));
+				.orElseThrow(() -> new OtherExceptions(INVALID_LINK));
+
+		if (tokenRepository.consume(resetToken.getId()) == 0)
+		{
+			throw new OtherExceptions(INVALID_LINK);
+		}
 
 		replacePassword(resetToken.getUser(), newPassword, null);
 	}
@@ -79,24 +79,19 @@ public class PasswordService
 	public void change(String username, String currentPassword, String newPassword, String sessionToKeep)
 	{
 		// Guessing the current password with a stolen session or token is throttled like a login, per account.
-		String attempts = "password:" + username;
-
-		if (loginAttemptService.isBlocked(attempts))
+		try (var attempt = loginAttemptService.passwordCheck(username))
 		{
-			throw new FailedLoginAttemptException();
+			User user = userRepository.findByUsername(username).orElseThrow(() -> new OtherExceptions("User does not exist"));
+
+			if (!passwordEncoder.matches(currentPassword, user.getPassword()))
+			{
+				attempt.failed();
+				throw new OtherExceptions("The current password is wrong.");
+			}
+
+			attempt.succeeded();
+			replacePassword(user, newPassword, sessionToKeep);
 		}
-
-		User user = userRepository.findByUsername(username).orElseThrow(() -> new OtherExceptions("User does not exist"));
-
-		if (!passwordEncoder.matches(currentPassword, user.getPassword()))
-		{
-			loginAttemptService.loginFailed(attempts);
-
-			throw new OtherExceptions("The current password is wrong.");
-		}
-
-		loginAttemptService.loginSucceeded(attempts);
-		replacePassword(user, newPassword, sessionToKeep);
 	}
 
 	private void sendResetLink(User user)
@@ -108,7 +103,7 @@ public class PasswordService
 		tokenRepository.deleteByUser(user);
 
 		PasswordResetToken resetToken = new PasswordResetToken();
-		resetToken.setTokenHash(hash(token));
+		resetToken.setTokenHash(TokenHash.of(token));
 		resetToken.setUser(user);
 		resetToken.setExpiryDate(Instant.now().plus(properties.passwordResetValidity()));
 		tokenRepository.save(resetToken);
@@ -124,27 +119,13 @@ public class PasswordService
 	private void replacePassword(User user, String newPassword, String sessionToKeep)
 	{
 		user.setPassword(passwordEncoder.encode(newPassword));
+		// Access tokens issued until now stop working.
+		user.setTokenVersion(user.getTokenVersion() + 1);
 		userRepository.save(user);
 
 		tokenRepository.deleteByUser(user);
 		refreshTokenRepository.deleteByUsername(user.getUsername());
 
-		sessionRegistry.getAllPrincipals().stream()
-				.filter(principal -> principal instanceof UserDetails details && details.getUsername().equals(user.getUsername()))
-				.flatMap(principal -> sessionRegistry.getAllSessions(principal, false).stream())
-				.filter(session -> !session.getSessionId().equals(sessionToKeep))
-				.forEach(SessionInformation::expireNow);
-	}
-
-	private static String hash(String token)
-	{
-		try
-		{
-			return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
-		}
-		catch (NoSuchAlgorithmException e)
-		{
-			throw new IllegalStateException(e);
-		}
+		sessionTerminator.terminateAfterCommit(user.getUsername(), sessionToKeep);
 	}
 }
