@@ -32,6 +32,12 @@ public class UserPrincipalService implements UserDetailsService
 	@Override
 	public UserDetails loadUserByUsername(String username)
 	{
+		// No account has such a name, and PostgreSQL fails on a NUL instead of finding nothing.
+		if (username.chars().anyMatch(Character::isISOControl))
+		{
+			throw new UsernameNotFoundException("Username not found");
+		}
+
 		UserDetails user = loadUserForToken(username);
 
 		// Some databases also match a name that differs by an accent or an invisible character. Only case may differ here,

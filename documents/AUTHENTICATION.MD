@@ -46,7 +46,7 @@ Users register with a username, an e-mail address and a password. The account st
 |-------------------------------------------------|--------|---------------------|
 |`http://localhost:8080/api/v1/auth/signup`       | POST   | [JSON](#signup)     |
 
-Validation: a valid e-mail address, a username of 3 to 50 letters a-z, digits or `. _ @ + -`, and a password of at least 8 characters and at most 72 bytes, otherwise `400 Bad Request`. A username that is taken, reserved or belonged to a deleted user also gives `400`.
+Validation: a valid e-mail address of plain ASCII characters, at most 255 (write an international domain in its `xn--` form), a username of 3 to 50 letters a-z, digits or `. _ @ + -`, and a password of at least 8 characters and at most 72 bytes, otherwise `400 Bad Request`. A username that is taken, reserved or belonged to a deleted user also gives `400`.
 
 An e-mail address that already has an account is **not** reported: the answer is the same as for a successful sign-up, no account is created, and the owner of the address gets an e-mail saying so. Each client address may sign up, ask for a reset link or ask for the verification e-mail 10 times an hour in total.
 

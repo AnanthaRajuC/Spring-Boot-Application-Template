@@ -219,12 +219,17 @@ public class LoginAttemptService
 
 		public void failed()
 		{
-			meterRegistry.counter("sbat.login.failures").increment();
+			boolean withdrawn = proof != null && proven.asMap().remove(proof) != null;
 
-			if (proof != null)
+			// Without a reservation this password had proved right, and a change of password or account since made it
+			// wrong. Requests already under way with it repeat one guess, which only the first of them counts, or a busy
+			// client with an old password would block its whole address.
+			if (!reserved && !withdrawn)
 			{
-				proven.invalidate(proof);
+				return;
 			}
+
+			meterRegistry.counter("sbat.login.failures").increment();
 
 			synchronized (LoginAttemptService.this)
 			{

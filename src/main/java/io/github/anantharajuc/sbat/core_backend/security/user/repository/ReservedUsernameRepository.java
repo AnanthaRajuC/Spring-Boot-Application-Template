@@ -12,4 +12,7 @@ public interface ReservedUsernameRepository extends JpaRepository<ReservedUserna
 	List<ReservedUsername> findByEmailHash(String emailHash);
 
 	void deleteByExpiryDateBefore(Instant moment);
+
+	/** Frees a held name, never one reserved for good. */
+	void deleteByUsernameAndExpiryDateIsNotNull(String username);
 }

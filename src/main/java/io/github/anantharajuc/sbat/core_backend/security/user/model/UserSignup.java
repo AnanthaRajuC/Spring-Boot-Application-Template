@@ -20,6 +20,9 @@ public class UserSignup
 {
 	@NotBlank
 	@Email
+	@Size(max=255)
+	// ASCII, so that a database never takes two spellings for one address: that would tell which addresses it knows.
+	@Pattern(regexp="[\\x21-\\x7E]*", message="may hold plain characters only, write an international domain in its xn-- form")
 	String email;
 
 	@NotBlank

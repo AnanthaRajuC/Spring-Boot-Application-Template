@@ -56,7 +56,7 @@ public class AccountCleanup
 			{
 				log.info("Removing the never confirmed account {}", user.getUsername());
 				userRepository.delete(user);
-				reservedUsernameRepository.deleteById(ReservedUsername.key(user.getUsername()));
+				reservedUsernameRepository.deleteByUsernameAndExpiryDateIsNotNull(ReservedUsername.key(user.getUsername()));
 			}
 		}
 

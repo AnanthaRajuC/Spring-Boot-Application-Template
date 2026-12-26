@@ -18,7 +18,7 @@ import io.github.anantharajuc.sbat.core_backend.security.user.UserPrincipalServi
  * Checks a username and password, for the web form, HTTP Basic and the API login alike, within the limits of
  * LoginAttemptService.
  * <p>
- * Every refusal reads the same. Telling a disabled account apart would tell whether a sign-up with someone's e-mail
+ * A wrong password, an unknown name and a disabled account read the same. Telling a disabled account apart would tell whether a sign-up with someone's e-mail
  * address created an account, and so whether that address was already registered.
  */
 @Component

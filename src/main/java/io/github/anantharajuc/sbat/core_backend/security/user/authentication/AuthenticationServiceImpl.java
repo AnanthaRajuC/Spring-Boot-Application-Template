@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.stream.Stream;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -115,12 +116,12 @@ public class AuthenticationServiceImpl implements AuthenticationService
 		// Hashed before the e-mail address is looked at, so that both cases take about as long.
 		String password = passwordEncoder.encode(userSignup.getPassword());
 
-		Optional<User> owner = userRepository.findFirstByEmailIgnoreCase(userSignup.getEmail());
-
-		// Whether the address is taken or not, the name is claimed by the same insert first: of two simultaneous requests
-		// for one name the second then fails in both cases.
+		// The name is claimed before the address is looked at, so that both cases reach this insert after the same work:
+		// of two simultaneous requests for one name, which one fails must not depend on the address.
 		reservedUsernameRepository.saveAndFlush(ReservedUsername.until(userSignup.getUsername(), unusedAccountExpiry(),
-				addressHash(owner.map(User::getEmail).orElse(userSignup.getEmail()))));
+				addressHash(userSignup.getEmail())));
+
+		Optional<User> owner = userRepository.findFirstByEmailIgnoreCase(userSignup.getEmail());
 
 		if (owner.isPresent())
 		{
@@ -183,8 +184,12 @@ public class AuthenticationServiceImpl implements AuthenticationService
 	public void resendVerification(String email)
 	{
 		// A held name lasts as long as an account would, which asking for the e-mail again extends.
-		userRepository.findFirstByEmailIgnoreCase(email).stream()
-				.flatMap(owner -> reservedUsernameRepository.findByEmailHash(addressHash(owner.getEmail())).stream())
+		// Under the address asked for, account or not: otherwise how long a name stays held would depend on whether there
+		// is one. And under the stored address, which the database may match to another spelling.
+		Stream.concat(Stream.of(email), userRepository.findFirstByEmailIgnoreCase(email).map(User::getEmail).stream())
+				.map(AuthenticationServiceImpl::addressHash)
+				.distinct()
+				.flatMap(hash -> reservedUsernameRepository.findByEmailHash(hash).stream())
 				.filter(held -> held.getExpiryDate().isBefore(unusedAccountExpiry().minus(accountProperties.emailCooldown())))
 				.forEach(held -> held.extendTo(unusedAccountExpiry()));
 
@@ -251,7 +256,7 @@ public class AuthenticationServiceImpl implements AuthenticationService
 			if (user != null && !user.isEnabled())
 			{
 				userRepository.delete(user);
-				reservedUsernameRepository.deleteById(ReservedUsername.key(user.getUsername()));
+				reservedUsernameRepository.deleteByUsernameAndExpiryDateIsNotNull(ReservedUsername.key(user.getUsername()));
 			}
 
 			return "token expired! Please register again.";

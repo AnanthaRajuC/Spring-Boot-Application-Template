@@ -41,7 +41,7 @@ This project is using [Semantic Versioning 2.0.0](http://semver.org/)
 ### Upgrade notes
  - **Production may not start until configured.** Set `JWT_KEY_STORE` and `REMEMBER_ME_KEY`. If your database's certificate cannot be verified, set `DB_SSL_MODE` (`REQUIRED` for MySQL, `require` for PostgreSQL) or give it the authority's certificate, see [database encryption](DEPLOYMENT.md#database-encryption). A database without TLS needs `disable` (PostgreSQL), or `DISABLED` together with `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true` (MySQL).
  - **API clients:** `X-api-key` is ignored, and the tier follows from the role. After a password change, sign in again. Signing up with a registered address answers `200`.
- - **Usernames** chosen from now on hold letters a-z, digits and `. _ @ + -` only. Existing names keep working.
+ - **Usernames** chosen from now on hold letters a-z, digits and `. _ @ + -` only, and **e-mail addresses** of new accounts plain ASCII only. Existing accounts keep working.
  - **Unverified accounts** can no longer tell from the answer that they are unverified: the login page says to open the link in the e-mail.
  - **`FORWARD_HEADERS_STRATEGY`:** use `native`. `framework` lets clients choose the address the limits see, unless the proxy overwrites `X-Forwarded-For`.
  - **Page sizes:** at most 100 (was 500). `/rbac/user` returns 100 users at a time (`page`, `size`) with `X-Total-Count`.

@@ -46,6 +46,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -56,6 +57,10 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import com.jayway.jsonpath.JsonPath;
 
 import io.github.anantharajuc.sbat.core_backend.email.Email;
+import io.github.anantharajuc.sbat.core_backend.infra.exception.ApiExceptionHandler;
+import io.github.anantharajuc.sbat.core_backend.security.TokenHash;
+import io.github.anantharajuc.sbat.core_backend.security.jwt.model.VerificationToken;
+import io.github.anantharajuc.sbat.core_backend.security.jwt.model.VerificationTokenEnum;
 import io.github.anantharajuc.sbat.core_backend.email.EmailServiceImpl;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.repository.RefreshTokenRepository;
 import io.github.anantharajuc.sbat.core_backend.security.jwt.repository.VerificationTokenRepository;
@@ -383,6 +388,90 @@ class SecurityHardeningTests
 			assertThat(reservedUsernameRepository.findById(held).orElseThrow().getExpiryDate()
 					.isAfter(Instant.now().plus(Duration.ofHours(2)))).isEqualTo(matches);
 		}
+	}
+
+	@Test
+	void addressesADatabaseMightRespellAreRefused() throws Exception
+	{
+		String existing = activeUser();
+
+		// Soft hyphens, which MySQL ignores: enough of them used to overflow the column only for an unknown address.
+		for (String email : new String[] {existing + "@exam\u00adple.com", existing + "@exam" + "\u00ad".repeat(300) + "ple.com",
+				"j\u00f6rg@example.com", "a@" + ("b".repeat(60) + ".").repeat(5) + "com"})
+		{
+			json("/api/v1/auth/signup", signup(name(), email), fromIp(address())).andExpect(status().isBadRequest());
+		}
+	}
+
+	@Test
+	void askingForTheMailAgainExtendsAHeldNameWithNoAccountBehindTheAddress() throws Exception
+	{
+		String first = name();
+		String email = first + "@example.com";
+		json("/api/v1/auth/signup", signup(first, email), fromIp(address())).andExpect(status().isOk());
+		String held = name();
+		json("/api/v1/auth/signup", signup(held, email), fromIp(address())).andExpect(status().isOk());
+
+		// The unverified account goes, the held name stays for the moment.
+		userRepository.findByUsername(first).ifPresent(user -> {
+			verificationTokenRepository.delete(verificationTokenRepository.findByUserUsername(first).orElseThrow());
+			userRepository.delete(user);
+		});
+		ReservedUsername reservation = reservedUsernameRepository.findById(held).orElseThrow();
+		reservation.extendTo(Instant.now().plus(Duration.ofHours(1)));
+		reservedUsernameRepository.save(reservation);
+
+		json("/api/v1/auth/verification/resend", "{\"email\":\"" + email + "\"}", fromIp(address())).andExpect(status().isOk());
+
+		assertThat(reservedUsernameRepository.findById(held).orElseThrow().getExpiryDate()).isAfter(Instant.now().plus(Duration.ofHours(2)));
+	}
+
+	@Test
+	void cleaningUpAnAccountKeepsANameReservedForGood() throws Exception
+	{
+		// An account from before the name was reserved, never verified.
+		User legacy = new User();
+		legacy.setUsername("system");
+		legacy.setEmail(name() + "@example.com");
+		legacy.setRoles(new ArrayList<>());
+		userRepository.save(legacy);
+		VerificationToken token = new VerificationToken();
+		token.setUser(legacy);
+		token.setToken(TokenHash.of(name()));
+		token.setStatus(VerificationTokenEnum.UNVERIFIED);
+		token.setExpiryDate(Instant.now().minus(Duration.ofDays(2)));
+		verificationTokenRepository.save(token);
+
+		accountCleanup.run();
+
+		assertThat(userRepository.findByUsername("system")).isEmpty();
+		json("/api/v1/auth/signup", signup("system", name() + "@example.com"), fromIp(address())).andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void aLoginDoesNotRepeatWhatTheDatabaseSaid() throws Exception
+	{
+		assertThat(answer("a\\u0000b", PASSWORD, fromIp(address()))).isEqualTo("401 Bad credentials");
+
+		assertThat(new ApiExceptionHandler()
+				.handleBrokenAuthentication(new InternalAuthenticationServiceException("select * from secrets"))
+				.getDetail()).doesNotContain("select");
+	}
+
+	@Test
+	void anOldPasswordSentByABusyClientDoesNotBlockItsAddress() throws Exception
+	{
+		String username = activeUser();
+		String other = activeUser();
+		RequestPostProcessor shared = fromIp(address());
+		apiLogin(username, PASSWORD, shared).andExpect(status().isOk());
+		mockMvc.perform(post("/api/v1/user/password").with(httpBasic(username, PASSWORD)).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"currentPassword\":\"" + PASSWORD + "\",\"newPassword\":\"another-long-password\"}"))
+			.andExpect(status().isNoContent());
+
+		assertThat(atOnce(60, () -> apiLogin(username, PASSWORD, shared).andReturn().getResponse().getStatus())).containsOnly(401);
+
+		apiLogin(other, PASSWORD, shared).andExpect(status().isOk());
 	}
 
 	@Test

@@ -12,7 +12,7 @@ import jakarta.validation.constraints.Size;
 /** What an administrator sends to create a user. Account flags that are left out are false. */
 public record CreateUserRequest(
 		@NotBlank @Size(max=255) @Pattern(regexp="[A-Za-z0-9._@+-]*", message="may hold letters a-z, digits and . _ @ + - only") String username,
-		@NotBlank @Email @Size(max=255) String email,
+		@NotBlank @Email @Size(max=255) @Pattern(regexp="[\\x21-\\x7E]*", message="may hold plain characters only, write an international domain in its xn-- form") String email,
 		@NotBlank @ValidPassword String password,
 		Boolean enabled,
 		Boolean accountNonExpired,
