@@ -7,7 +7,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.4</version>
+		<version>4.2.1</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 
@@ -51,9 +51,9 @@
 		<!--  Dependencies versions properties  -->
 		<bootstrap.version>5.3.8</bootstrap.version>
 		<jquery.version>3.7.1</jquery.version>
-		<springdoc.version>3.1.1</springdoc.version>
-		<bucket4j.version>8.20.0</bucket4j.version>
-		<jacoco.version>0.8.15</jacoco.version>
+		<springdoc.version>3.3.1</springdoc.version>
+		<bucket4j.version>8.23.0</bucket4j.version>
+		<jacoco.version>0.8.16</jacoco.version>
 	</properties>
 
 	<dependencies>

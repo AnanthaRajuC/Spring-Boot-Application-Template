@@ -41,7 +41,7 @@ cp .env.example .env
 | `CORS_ALLOWED_ORIGINS` | Origins of web front ends that may call the API from a browser, comma separated, such as `https://app.example.com`. None by default |
 | `LOGGING_STRUCTURED_FORMAT_CONSOLE` | Set to `ecs` or `logstash` for JSON log lines, each with its `requestId`. Environment variable only |
 | `SITE_LOGO`, `SITE_INITIALS`, `SITE_TITLE`, `SITE_DESCRIPTION` | Home page branding |
-| `FORWARD_HEADERS_STRATEGY` | Set to `native` when running behind a reverse proxy, so client IPs (used for login throttling) and the `https` scheme are detected correctly. `framework` believes any `X-Forwarded-For` a client sends, so use it only if the proxy overwrites that header |
+| `FORWARD_HEADERS_STRATEGY` | Set to `web-server` when running behind a reverse proxy, so client IPs (used for login throttling) and the `https` scheme are detected correctly. `framework` believes any `X-Forwarded-For` a client sends, so use it only if the proxy overwrites that header |
 | `SSL_ENABLED`, `SSL_KEY_STORE`, `SSL_KEY_STORE_PASSWORD` | Serve HTTPS directly from the application |
 
 ### SMTP for account verification e-mails

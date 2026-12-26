@@ -56,7 +56,7 @@ services:
       BASE_URL: ${BASE_URL:-http://localhost:8080}
       # Web front ends on other addresses that may call the API, comma separated.
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
-      # Behind a reverse proxy set this to native, otherwise all visitors share the proxy's address and one of them
+      # Behind a reverse proxy set this to web-server, otherwise all visitors share the proxy's address and one of them
       # failing to sign in can block the others. Not framework: it believes whatever X-Forwarded-For the client sent.
       FORWARD_HEADERS_STRATEGY: ${FORWARD_HEADERS_STRATEGY:-none}
       # The database is only reachable inside the Compose network (the PostgreSQL image has TLS off).

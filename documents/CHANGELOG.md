@@ -9,6 +9,21 @@ CHANGELOG
 ================================================================================
 This project is using [Semantic Versioning 2.0.0](http://semver.org/)
 
+## Unreleased
+
+### Changed
+ - Spring Boot 4.2.1, springdoc-openapi 3.3.1, bucket4j 8.23.0 and jQuery 4.1.0.
+ - jQuery UI is no longer loaded; no page used it. If your pages use it, add a release that supports jQuery 4 (1.14 or later).
+ - `FORWARD_HEADERS_STRATEGY=native` is now called `web-server`. The old value still works.
+
+### Fixed
+ - Every web page with the shared layout logged a script error, because the table export add-on was loaded before the table library.
+
+### Upgrade notes
+ - **If you set `server.forward-headers-strategy` yourself,** for example through `SERVER_FORWARD_HEADERS_STRATEGY`, the application does not start. Use `FORWARD_HEADERS_STRATEGY`, or Spring's new `server.request.header.forwarded.strategy`.
+ - **Behind a proxy that sends `X-Forwarded-Prefix`:** Spring Boot now ignores it. Set `FORWARD_HEADERS_STRATEGY=framework` and `server.request.header.forwarded.use-prefix=true`, and have the proxy overwrite `X-Forwarded-For`.
+ - Spring Boot 4.2 removes what 4.0 deprecated and deprecates `RestTemplate`; code you added may need changes.
+
 ## 2.0.0 - 2026-12-26
 
 A security release. It changes behaviour that production setups and API clients depend on, so read the upgrade notes first.

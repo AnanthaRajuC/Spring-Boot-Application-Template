@@ -49,7 +49,7 @@ public class ThrottledAuthenticationProvider implements AuthenticationProvider
 	@Override
 	public Authentication authenticate(Authentication authentication)
 	{
-		// The remote address honours X-Forwarded-For only when server.forward-headers-strategy is enabled.
+		// The remote address honours X-Forwarded-For only when server.request.header.forwarded.strategy is enabled.
 		if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes))
 		{
 			return passwords.authenticate(authentication);
