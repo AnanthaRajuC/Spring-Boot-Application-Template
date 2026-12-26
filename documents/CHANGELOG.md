@@ -9,7 +9,10 @@ CHANGELOG
 ================================================================================
 This project is using [Semantic Versioning 2.0.0](http://semver.org/)
 
-## Unreleased
+## 2.1.0 - 2026-12-26
+
+### Security
+ - springdoc-openapi 3.3.1: under simultaneous requests, the `Host` sent by one client could appear in the API description returned to another. The production profile turns the description off.
 
 ### Changed
  - Spring Boot 4.2.1, springdoc-openapi 3.3.1, bucket4j 8.23.0 and jQuery 4.1.0.
