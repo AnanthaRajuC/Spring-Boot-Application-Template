@@ -8,8 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -44,10 +42,8 @@ public class UserQueryController
 	public ResponseEntity<Object> getUserByUsername(@RequestHeader(defaultValue="${api.version}") String apiVersion, 
 			  										@PathVariable(value="username") String username)
 	{
-		MultiValueMap<String, String> headers = new LinkedMultiValueMap<>(); 
-		  
-		headers.add(APIutil.HEADER_PERSON_API_VERSION, apiVersion);
-		
-		return new ResponseEntity<>(userQueryServiceImpl.getUserByUsername(username), headers, HttpStatus.OK);  
+		return ResponseEntity.ok()
+				.header(APIutil.HEADER_PERSON_API_VERSION, apiVersion)
+				.body(userQueryServiceImpl.getUserByUsername(username));
 	}
 }

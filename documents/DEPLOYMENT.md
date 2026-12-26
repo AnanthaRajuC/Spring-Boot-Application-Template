@@ -25,10 +25,10 @@ Use the **`production`** profile (`SPRING_PROFILES_ACTIVE=production`) with a My
 | [ ] Administrator, on the first start | `ADMIN_PASSWORD` (12 characters or more), `ADMIN_USERNAME`, `ADMIN_EMAIL` | Nobody can administer the application |
 | [ ] Mail server | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Sign-ups cannot be verified, passwords cannot be reset |
 | [ ] Public address | `BASE_URL` | The links in e-mails point at `localhost` |
-| [ ] HTTPS, usually at a reverse proxy | `FORWARD_HEADERS_STRATEGY=native` behind a proxy | All visitors seem to have the proxy's address: a few failed logins block everyone |
+| [ ] HTTPS, usually at a reverse proxy | `FORWARD_HEADERS_STRATEGY=web-server` behind a proxy | All visitors seem to have the proxy's address: a few failed logins block everyone |
 | [ ] Web front ends on other addresses | `CORS_ALLOWED_ORIGINS` | Their browsers cannot call the API |
 
-`native` accepts the forwarded address only from a proxy on a private network. Avoid `framework`: it takes the first entry of `X-Forwarded-For`, which the client chooses unless the proxy overwrites the header, and every login and mail limit could then be dodged.
+`web-server` (called `native` before, which still works) accepts the forwarded address only from a proxy on a private network. Avoid `framework`: it takes the first entry of `X-Forwarded-For`, which the client chooses unless the proxy overwrites the header, and every login and mail limit could then be dodged.
 
 Also:
 

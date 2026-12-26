@@ -111,7 +111,7 @@ variables, or from a git-ignored `.env` file (see [`.env.example`](.env.example)
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP server for verification and password reset e-mails |
 | `BASE_URL` | Public URL used in the links of those e-mails |
 | `CORS_ALLOWED_ORIGINS` | Web front ends on other addresses that may call the API, comma separated |
-| `FORWARD_HEADERS_STRATEGY` | Set to `native` when running behind a reverse proxy |
+| `FORWARD_HEADERS_STRATEGY` | Set to `web-server` when running behind a reverse proxy |
 
 Create a JWT signing key store (keep it out of the repository):
 

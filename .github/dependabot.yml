@@ -14,3 +14,7 @@ updates:
   directory: "/"
   schedule:
     interval: weekly
+  # Java moves between long term support releases by hand, together with java.version and CI.
+  ignore:
+  - dependency-name: "eclipse-temurin"
+    update-types: ["version-update:semver-major"]
